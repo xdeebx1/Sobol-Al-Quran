@@ -466,7 +466,7 @@ export function QuranListeningPlayer({
       aria-modal="true"
       aria-label="مشغل الاستماع للقرآن"
       tabIndex={-1}
-      className={`quran-listening${controlsVisible ? '' : ' is-idle'}`}
+      className={`quran-listening quran-listening--player${controlsVisible ? '' : ' is-idle'}`}
       style={{
         backgroundImage: ambience.image
           ? `url("${ambience.image}")`
@@ -629,10 +629,11 @@ export function QuranListeningPlayer({
             </div>
             <div className="quran-listening__track-copy">
               <p className="quran-listening__surah">
-                {currentSurah?.englishName
-                  ? `${currentSurah.englishName} · ${currentSurah.name}`
-                  : currentSurah?.name ?? `سورة ${player.currentSurahNumber ?? ''}`}
+                {currentSurah?.name ?? `سورة ${player.currentSurahNumber ?? ''}`}
               </p>
+              {currentSurah?.englishName && (
+                <p className="quran-listening__surah-en" dir="ltr" lang="en">{currentSurah.englishName}</p>
+              )}
               <p className="quran-listening__reciter">{reciter.name}</p>
               <p className="quran-listening__status" role="status" aria-live="polite">
                 {player.isLoading
@@ -852,6 +853,11 @@ export function QuranListeningPlayer({
             )}
           </div>
         </footer>
+        {ambience.video && ambience.soundMode !== 'none' && !volumeOpen && (
+          <p className="quran-listening__ambience-hint">
+            صوت أجواء «{ambience.label}» هادئ، ويمكنك رفعه أو كتمه من زر الصوت.
+          </p>
+        )}
         {resizeHandles}
       </div>
 
