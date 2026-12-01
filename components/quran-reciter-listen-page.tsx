@@ -272,7 +272,7 @@ export function QuranReciterListenPage({ reciter }: { reciter: QuranReciter }) {
                         type="button"
                         className={`quran-surah-option${mainPlayerOpen && player.currentSurahNumber === surah.number ? ' is-current' : ''}`}
                         onClick={() => playSurah(surah.number)}
-                        aria-label={`استمع إلى سورة ${surah.name}، رقم ${surah.number}`}
+                        aria-label={`استمع إلى ${surah.name.replace(/^سُورَةُ\s*/, "سورة ")}، رقم ${surah.number}`}
                       >
                         <span className="quran-surah-option__art" aria-hidden="true">
                           {reciter.portraitUrl && !portraitFailed ? (
@@ -300,7 +300,7 @@ export function QuranReciterListenPage({ reciter }: { reciter: QuranReciter }) {
                           type="button"
                           className="quran-reciter-surah-add"
                           onClick={() => addToPlaylist(surah.number)}
-                          aria-label={`إضافة سورة ${surah.name} إلى قائمة التشغيل`}
+                          aria-label={`إضافة ${surah.name.replace(/^سُورَةُ\s*/, "سورة ")} إلى قائمة التشغيل`}
                           title="أضف إلى قائمة التشغيل"
                         >
                           <Plus aria-hidden="true" />
