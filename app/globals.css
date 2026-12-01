@@ -20,9 +20,9 @@
     --glass-border: rgba(255, 255, 255, 0.82);
     --glass-highlight: rgba(255, 255, 255, 0.78);
     --glass-shadow: 0 12px 32px rgba(19, 51, 44, 0.075), inset 0 1px 0 rgba(255, 255, 255, 0.78);
-    --ui: 'Segoe UI', Tahoma, Arial, sans-serif;
-    --disp: 'Segoe UI', Tahoma, Arial, sans-serif;
-    --qr: 'Traditional Arabic', 'Times New Roman', serif;
+    --ui: 'Tajawal', 'Segoe UI', Tahoma, Arial, sans-serif;
+    --disp: 'Tajawal', 'Segoe UI', Tahoma, Arial, sans-serif;
+    --qr: 'Amiri Quran', 'Traditional Arabic', 'Times New Roman', serif;
     --background: 150 25% 96%;
     --foreground: 162 33% 10%;
     --card-foreground: 162 33% 10%;

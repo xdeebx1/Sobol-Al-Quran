@@ -13,7 +13,6 @@ const footerLinks = {
   ],
   'المزيد': [
     { label: 'سياسة الخصوصية', href: '/privacy' },
-    { label: 'اتصل بنا', href: 'mailto:hello@sobol.app' },
   ],
 };
 

@@ -4,6 +4,14 @@ import { BrowserRouter } from 'react-router-dom';
 import { App } from '@/app/App';
 import { AudioPlaybackProvider } from '@/components/audio-playback-provider';
 import '@fontsource/amiri-quran/arabic-400.css';
+import '@fontsource/tajawal/arabic-400.css';
+import '@fontsource/tajawal/latin-400.css';
+import '@fontsource/tajawal/arabic-500.css';
+import '@fontsource/tajawal/latin-500.css';
+import '@fontsource/tajawal/arabic-700.css';
+import '@fontsource/tajawal/latin-700.css';
+import '@fontsource/tajawal/arabic-800.css';
+import '@fontsource/tajawal/latin-800.css';
 import './app/globals.css';
 
 const rootElement = document.getElementById('root');

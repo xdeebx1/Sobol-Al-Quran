@@ -39,6 +39,11 @@ function matchesFilter(station: RadioStation, filter: StationFilter) {
   return true;
 }
 
+function cleanStationName(name: string) {
+  const cleaned = name.replace(/[*_#`~]+/g, '').replace(/\s+/g, ' ').trim();
+  return cleaned || name;
+}
+
 function sortStations(stations: RadioStation[]) {
   return [...stations].sort((a, b) => {
     if ((a.id === 900001) !== (b.id === 900001)) return a.id === 900001 ? -1 : 1;
@@ -94,7 +99,9 @@ export default function RadioPage() {
   }, [loadStations]);
 
   const playableStations = React.useMemo(
-    () => stations.filter((station) => station.playback === 'audio'),
+    () => stations
+      .filter((station) => station.playback === 'audio')
+      .map((station) => ({ ...station, name: cleanStationName(station.name) })),
     [stations]
   );
 
@@ -197,9 +204,12 @@ export default function RadioPage() {
         </section>
 
         {stationsLoading ? (
-          <div className="flex items-center justify-center gap-3 py-16 text-muted-foreground" role="status">
-            <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
-            <span>جارٍ تحميل المحطات...</span>
+          <div role="status" aria-label="جارٍ تحميل المحطات">
+            <ul className="radio-station-list" aria-hidden="true">
+              {Array.from({ length: 8 }, (_, index) => (
+                <li key={index} className="h-40 animate-pulse rounded-2xl border border-border/50 bg-muted/60" />
+              ))}
+            </ul>
           </div>
         ) : stationsError ? (
           <div className="rounded-2xl border border-destructive/20 bg-card p-8 text-center">
@@ -247,8 +257,8 @@ export default function RadioPage() {
                     </span>
                     <span className="radio-station__footer">
                       <span className={`radio-station__status${playing ? ' is-playing' : ''}`}>
-                        <span aria-hidden="true" />
-                        {active && isLoading ? 'جارٍ الاتصال' : playing ? 'تُبث الآن' : 'جاهز للاستماع'}
+                        {(active || playing) && <span aria-hidden="true" />}
+                        {active && isLoading ? 'جارٍ الاتصال' : playing ? 'تُبث الآن' : ''}
                       </span>
                       <span className="radio-station__play" aria-hidden="true">
                         {playing ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />}

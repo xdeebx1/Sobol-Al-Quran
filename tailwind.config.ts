@@ -11,11 +11,11 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        amiri: ['Traditional Arabic', 'Times New Roman', 'serif'],
-        kufi: ['Segoe UI', 'Tahoma', 'Arial', 'sans-serif'],
-        cairo: ['Segoe UI', 'Tahoma', 'Arial', 'sans-serif'],
-        tajawal: ['Segoe UI', 'Tahoma', 'Arial', 'sans-serif'],
-        quran: ['Traditional Arabic', 'Times New Roman', 'serif'],
+        amiri: ['Amiri Quran', 'Traditional Arabic', 'Times New Roman', 'serif'],
+        kufi: ['Tajawal', 'Segoe UI', 'Tahoma', 'Arial', 'sans-serif'],
+        cairo: ['Tajawal', 'Segoe UI', 'Tahoma', 'Arial', 'sans-serif'],
+        tajawal: ['Tajawal', 'Segoe UI', 'Tahoma', 'Arial', 'sans-serif'],
+        quran: ['Amiri Quran', 'Traditional Arabic', 'Times New Roman', 'serif'],
       },
       backgroundImage: {
         'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
