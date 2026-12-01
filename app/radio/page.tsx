@@ -11,7 +11,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Headphones,
-  Loader2,
   Pause,
   Play,
   Radio,
