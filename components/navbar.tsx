@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, BookOpen, ScrollText, MessageCircle, Sparkles } from 'lucide-react';
+import { Menu, X, BookOpen, ScrollText, MessageCircle } from 'lucide-react';
 import {
   Sheet,
   SheetContent,
@@ -19,7 +19,6 @@ const navLinks = [
   { href: '/chat', label: 'المساعد', icon: MessageCircle },
   { href: '/radio', label: 'الإذاعة', icon: ScrollText },
   { href: '/hadith', label: 'الحديث', icon: ScrollText },
-  { href: '/stories', label: 'قصص وعبر', icon: Sparkles },
 ];
 
 function Logo() {
@@ -29,7 +28,7 @@ function Logo() {
         <rect x="-7" y="-7" width="14" height="14" />
         <rect x="-7" y="-7" width="14" height="14" transform="rotate(45)" />
       </svg>
-      <span className="font-kufi text-xl font-black text-gold-gradient leading-none">نور</span>
+      <span className="font-kufi text-xl font-black text-gold-gradient leading-none">سُبُل</span>
     </div>
   );
 }

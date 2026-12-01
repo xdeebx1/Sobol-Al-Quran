@@ -178,13 +178,13 @@ export default function TasbihPage() {
                 aria-label={`تسبيح ${currentDhikr.text}، العدد ${count % target} من ${target}`}
                 className="absolute inset-8 lg:inset-10 rounded-full bg-gradient-to-br from-primary to-primary/80 flex flex-col items-center justify-center shadow-deep hover:shadow-teal transition-all duration-300 active:scale-95 disabled:cursor-wait disabled:opacity-70"
               >
-                <p className="font-amiri text-2xl lg:text-3xl text-accent mb-2">
+                <p className="font-amiri text-2xl lg:text-3xl text-white mb-2 px-6 text-center leading-relaxed">
                   {currentDhikr.text}
                 </p>
-                <span className="font-kufi text-6xl lg:text-7xl font-bold text-accent">
+                <span className="font-kufi text-6xl lg:text-7xl font-bold text-white">
                   {count % target}
                 </span>
-                <span className="text-sm text-cream/50 font-cairo mt-2">
+                <span className="text-sm text-white/80 font-cairo mt-2">
                   من {target}
                 </span>
               </button>

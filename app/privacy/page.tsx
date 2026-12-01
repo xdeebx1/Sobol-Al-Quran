@@ -6,28 +6,24 @@ export default function PrivacyPage() {
     <PageLayout>
       <PageHeader
         title="سياسة الخصوصية"
-        subtitle="نحن نحترم خصوصيتك ونحمي بياناتك"
+        subtitle="نوضح هنا بدقة ما يُحفظ وما يُرسل"
         icon={<Shield className="w-8 h-8 text-accent" />}
       />
       <div className="w-full px-4 py-12 lg:px-8 lg:py-16">
         <div className="prose prose-sm w-full space-y-8 font-cairo leading-relaxed text-muted-foreground">
             <section>
-              <h2 className="font-kufi text-xl font-bold text-primary mb-3">جمع البيانات</h2>
-              <p>يجمع موقع سُبُل البيانات اللازمة فقط لتقديم خدماته، مثل الموقع الجغرافي لحساب مواقيت الصلاة واتجاه القبلة. لا نبيع بياناتك لأي طرف ثالث.</p>
+              <h2 className="font-kufi text-xl font-bold text-primary mb-3">لا حسابات ولا تسجيل</h2>
+              <p>لا يتطلب موقع سُبُل إنشاء حساب، ولا نجمع اسمك أو بريدك أو موقعك الجغرافي، ولا نبيع بياناتك لأي طرف.</p>
             </section>
             <section>
-              <h2 className="font-kufi text-xl font-bold text-primary mb-3">استخدام البيانات</h2>
-              <p>تُستخدم بياناتك لتحسين تجربتك في الموقع، مثل حفظ مفضلتك وسجل قراءتك وإعدادات الإشعارات.</p>
+              <h2 className="font-kufi text-xl font-bold text-primary mb-3">ما يُحفظ على جهازك</h2>
+              <p>تُحفظ بعض الإعدادات داخل متصفحك فقط (التخزين المحلي)، مثل عدّاد السبحة، والتلاوات والإذاعات المفضلة، وقوائم التشغيل، وحجم مشغّل الصوت. لا تُرسل هذه البيانات إلى خادمنا، ويمكنك حذفها بمسح بيانات الموقع من المتصفح.</p>
             </section>
             <section>
-              <h2 className="font-kufi text-xl font-bold text-primary mb-3">البث الإذاعي</h2>
+              <h2 className="font-kufi text-xl font-bold text-primary mb-3">التلاوات والبث الإذاعي</h2>
               <p>
-                تعرض صفحة إذاعة القرآن الكريم قائمة محطات من MP3Quran، وعند تشغيل محطة يتصل متصفحك مباشرةً بخادم البث الخارجي. قد يسجل المزوّد عنوان IP وبيانات الاتصال وفقًا لسياساته؛ ولا يخزن موقع سُبُل التسجيلات الصوتية.
+                تُشغَّل التلاوات وقائمة محطات الإذاعة من MP3Quran، وعند التشغيل يتصل متصفحك مباشرةً بخادمهم. قد يسجل المزوّد عنوان IP وبيانات الاتصال وفقًا لسياساته؛ ولا يخزن موقع سُبُل التسجيلات الصوتية.
               </p>
-            </section>
-            <section>
-              <h2 className="font-kufi text-xl font-bold text-primary mb-3">حماية البيانات</h2>
-              <p>نتخذ إجراءات أمنية مناسبة لحماية بياناتك من الوصول غير المصرح به، باستخدام تشفير SSL ونسخ احتياطي يومي.</p>
             </section>
             <section>
               <h2 className="font-kufi text-xl font-bold text-primary mb-3">المساعد الذكي</h2>
@@ -39,8 +35,8 @@ export default function PrivacyPage() {
               </p>
             </section>
             <section>
-              <h2 className="font-kufi text-xl font-bold text-primary mb-3">حقوقك</h2>
-              <p>يمكنك في أي وقت تعديل أو حذف بياناتك الشخصية من خلال صفحة الحساب، أو التواصل معنا لطلب حذف حسابك بالكامل.</p>
+              <h2 className="font-kufi text-xl font-bold text-primary mb-3">التواصل</h2>
+              <p>لأي استفسار عن الخصوصية يمكنك التواصل مع مطوّر الموقع عبر صفحة المطوّر.</p>
             </section>
         </div>
       </div>

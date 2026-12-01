@@ -17,7 +17,7 @@ export default function TermsPage() {
             </section>
             <section>
               <h2 className="font-kufi text-xl font-bold text-primary mb-3">المحتوى</h2>
-              <p>جميع المحتوى الديني في الموقع من مصادر موثوقة ومعتمدة. المحتوى الإداري (الصدقة الجارية، التعليقات) يخضع لمراجعة الإدارة قبل النشر.</p>
+              <p>يعتمد الموقع على مصادر خارجية مفتوحة للقرآن والحديث والإذاعة (مثل MP3Quran وAlQuran.cloud)، ونبذل جهدنا في عرضها بدقة، لكن قد تحتوي على أخطاء أو نقص. للتأكد، ارجع إلى المصحف المطبوع وكتب الحديث المعتمدة.</p>
             </section>
             <section>
               <h2 className="font-kufi text-xl font-bold text-primary mb-3">المسؤولية</h2>
@@ -25,7 +25,7 @@ export default function TermsPage() {
             </section>
             <section>
               <h2 className="font-kufi text-xl font-bold text-primary mb-3">التعديلات</h2>
-              <p>نحتفظ بحق تعديل هذه الشروط في أي وقت، وسيتم إعلام المستخدمين بأي تغييرات جوهرية.</p>
+              <p>نحتفظ بحق تعديل هذه الشروط في أي وقت، وتسري التعديلات من تاريخ نشرها في هذه الصفحة.</p>
             </section>
         </div>
       </div>

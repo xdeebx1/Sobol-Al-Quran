@@ -1,5 +1,5 @@
-import { lazy, Suspense } from 'react';
-import { Route, Routes } from 'react-router-dom';
+import { lazy, Suspense, useEffect } from 'react';
+import { Route, Routes, useLocation } from 'react-router-dom';
 import { PageLayout, PageHeader } from '@/components/page-layout';
 import { FileQuestion } from 'lucide-react';
 
@@ -18,6 +18,32 @@ const StoriesPage = lazy(() => import('@/app/stories/page'));
 const TasbihPage = lazy(() => import('@/app/tasbih/page'));
 const TermsPage = lazy(() => import('@/app/terms/page'));
 
+const BRAND = 'سُبُل';
+const routeTitles: Record<string, string> = {
+  '/': 'موقع إسلامي شامل',
+  '/quran': 'استمع إلى القرآن الكريم',
+  '/quran/read': 'قراءة المصحف',
+  '/quran/playlists': 'قوائم التشغيل',
+  '/quran/reciters': 'القرّاء',
+  '/radio': 'إذاعة القرآن الكريم',
+  '/stories': 'قصص وعِبر',
+  '/hadith': 'الحديث الشريف',
+  '/chat': 'المساعد الإسلامي',
+  '/developer': 'عن المطوّر',
+  '/tasbih': 'السبحة الإلكترونية',
+  '/privacy': 'سياسة الخصوصية',
+  '/terms': 'الشروط والأحكام',
+};
+
+function useRouteTitle() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const clean = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+    const page = routeTitles[clean] ?? (clean.startsWith('/quran/reciters/') ? 'القرّاء' : 'الصفحة غير موجودة');
+    document.title = `${page} | ${BRAND}`;
+  }, [pathname]);
+}
+
 function NotFoundPage() {
   return (
     <PageLayout>
@@ -30,6 +56,7 @@ function NotFoundPage() {
 }
 
 export function App() {
+  useRouteTitle();
   return (
     <Suspense
       fallback={

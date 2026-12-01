@@ -36,6 +36,7 @@ import { searchQuranInMemory } from '@/lib/quran-search';
 import { useAudioNavigation, useQuranPlayback } from '@/components/audio-playback-provider';
 
 const SEARCH_PAGE_SIZE = 50;
+const LAST_READ_KEY = 'subul-quran-last-read';
 const FEATURED_SURAH_NUMBERS = [1, 18, 36, 55, 67, 112];
 
 function formatTime(seconds: number): string {
@@ -203,7 +204,7 @@ export default function QuranPage() {
 
   const loadSurah = React.useCallback(async (
     surahNumber: number,
-    pagePosition: 'first' | 'last' = 'first'
+    pagePosition: 'first' | 'last' | number = 'first'
   ) => {
     surahRequestRef.current?.abort();
     const controller = new AbortController();
@@ -222,7 +223,9 @@ export default function QuranPage() {
       const surah = await fetchSurahText(surahNumber, controller.signal);
       if (!controller.signal.aborted) {
         const pageCount = new Set(surah.ayahs.map((ayah) => ayah.page)).size;
-        const nextPageIndex = pagePosition === 'last' ? Math.max(0, pageCount - 1) : 0;
+        const nextPageIndex = typeof pagePosition === 'number'
+          ? Math.max(0, Math.min(pageCount - 1, pagePosition))
+          : pagePosition === 'last' ? Math.max(0, pageCount - 1) : 0;
         readingPageIndexRef.current = nextPageIndex;
         setReadingPageIndex(nextPageIndex);
         setSelectedSurah(surah);
@@ -327,6 +330,27 @@ export default function QuranPage() {
     return Array.from(pages, ([pageNumber, ayahs]) => ({ pageNumber, ayahs }));
   }, [selectedSurah]);
   const currentReadingPage = readingPages[readingPageIndex];
+  const [lastRead, setLastRead] = React.useState<{ surah: number; page: number } | null>(() => {
+    try {
+      const raw = window.localStorage.getItem(LAST_READ_KEY);
+      const parsed = raw ? (JSON.parse(raw) as { surah?: unknown; page?: unknown }) : null;
+      return parsed && Number.isInteger(parsed.surah) && Number.isInteger(parsed.page)
+        ? { surah: parsed.surah as number, page: parsed.page as number }
+        : null;
+    } catch {
+      return null;
+    }
+  });
+  React.useEffect(() => {
+    if (!selectedSurah || surahLoading) return;
+    const value = { surah: selectedSurah.number, page: readingPageIndex };
+    setLastRead(value);
+    try {
+      window.localStorage.setItem(LAST_READ_KEY, JSON.stringify(value));
+    } catch {
+      /* storage unavailable: skip saving */
+    }
+  }, [selectedSurah, readingPageIndex, surahLoading]);
   const surahDisplayName = selectedSurah ? getSurahDisplayName(selectedSurah.name) : '';
 
   const navigateToPage = React.useCallback((nextIndex: number, behavior: ScrollBehavior = 'smooth') => {
@@ -593,6 +617,16 @@ export default function QuranPage() {
                   <X className="h-4 w-4" aria-hidden="true" />
                 </Button>
               </div>
+              {lastRead && surahList.some((surah) => surah.number === lastRead.surah) && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="mx-4 mb-2 justify-center border-amber-400/60 bg-transparent font-cairo text-amber-200 hover:bg-amber-200/10 hover:text-amber-100"
+                  onClick={() => void loadSurah(lastRead.surah, lastRead.page)}
+                >
+                  متابعة القراءة: {getSurahDisplayName(surahList.find((surah) => surah.number === lastRead.surah)?.name ?? '')}، صفحة {(lastRead.page + 1).toLocaleString('ar')}
+                </Button>
+              )}
               <div className="quran-surah-index__search">
                 <Search className="h-4 w-4" aria-hidden="true" />
                 <Input
