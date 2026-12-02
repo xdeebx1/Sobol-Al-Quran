@@ -12,6 +12,7 @@ import {
   SheetDescription,
 } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
+import { lensFilter } from '@/lib/liquid-lens';
 
 const navLinks = [
   { href: '/quran', label: 'استمع', icon: Headphones },
@@ -133,6 +134,11 @@ export function Navbar() {
         window.clearTimeout(liftTimer);
         nav.setAttribute('data-lifted', '');
         drop.classList.add('is-lifted');
+        if (document.documentElement.classList.contains('lg-refract')) {
+          const bl = getComputedStyle(nav).overflowX === 'visible' ? 9 : 0;
+          const f = lensFilter(a.offsetWidth + bl * 2, a.offsetHeight + bl * 1.6);
+          if (f) drop.style.setProperty('--lens', f);
+        }
         if (a.getAttribute('aria-current') !== 'page') {
           const bleed = getComputedStyle(nav).overflowX === 'visible' ? 9 : 0;
           drop.style.width = `${a.offsetWidth + bleed * 2}px`;

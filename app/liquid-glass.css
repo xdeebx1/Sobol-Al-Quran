@@ -360,8 +360,8 @@ body {
     0 14px 26px rgba(18, 70, 60, 0.3);
 }
 .lg-refract .lg-drop.is-lifted {
-  -webkit-backdrop-filter: url(#lg-lens) saturate(1.6) brightness(1.12);
-  backdrop-filter: url(#lg-lens) saturate(1.6) brightness(1.12);
+  -webkit-backdrop-filter: var(--lens, blur(1px)) saturate(1.6) brightness(1.12);
+  backdrop-filter: var(--lens, blur(1px)) saturate(1.6) brightness(1.12);
 }
 /* thin rainbow rim (all browsers; on Chromium it rides on top of the real lens) */
 .lg-drop::after {
