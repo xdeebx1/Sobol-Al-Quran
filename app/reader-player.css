@@ -1,0 +1,60 @@
+/* Reader player refinements (mobile). Kept separate from globals.css. */
+@media (max-width: 640px) {
+  .quran-reader-player__header p:first-child {
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  .quran-reader-player .quran-reader-player__reciter-trigger {
+    width: 100%;
+    max-width: none;
+    min-height: 40px;
+    font-size: 0.85rem;
+  }
+
+  .quran-reader-player__controls {
+    grid-template-columns: minmax(0, 1fr) 104px;
+    gap: 10px;
+  }
+
+  .quran-reader-player__volume {
+    width: 104px;
+    min-height: 40px;
+    gap: 6px;
+  }
+
+  .quran-reader-player__progress input,
+  .quran-reader-player__volume input,
+  .quran-reader-player__page-control input {
+    height: 18px;
+    background: transparent;
+  }
+
+  .quran-reader-player__page-control {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr) 32px;
+    grid-template-areas: 'label label label' 'prev slider next';
+    align-items: center;
+    gap: 4px 6px;
+    margin-top: 10px;
+    padding-top: 8px;
+  }
+
+  .quran-reader-player__page-control > span {
+    grid-area: label;
+    text-align: center;
+    font-size: 0.74rem;
+  }
+
+  .quran-reader-player__page-control > button:first-child {
+    grid-area: prev;
+  }
+
+  .quran-reader-player__page-control > input {
+    grid-area: slider;
+  }
+
+  .quran-reader-player__page-control > button:last-child {
+    grid-area: next;
+  }
+}

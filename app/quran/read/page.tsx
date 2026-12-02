@@ -1,5 +1,6 @@
 'use client';
 
+import '@/app/reader-player.css';
 import { getStaticSurahName } from '@/lib/surah-names';
 import * as React from 'react';
 import { Link } from 'react-router-dom';
@@ -718,8 +719,6 @@ export default function QuranPage() {
               <div className="min-w-0">
                 <p className="truncate font-kufi font-bold">
                   {playerSurah?.name ?? `سورة ${getStaticSurahName(player.currentSurahNumber)}`}
-                  <span className="mx-2 text-muted-foreground">·</span>
-                  {reciter.name}
                 </p>
                 <p className="text-xs opacity-70" role="status" aria-live="polite">
                   {player.isLoading
