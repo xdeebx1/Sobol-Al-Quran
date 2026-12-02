@@ -107,8 +107,8 @@ export function lensFilter(w: number, h: number, strength = 1): { filter: string
   const key = `${w}x${h}@${strength}`;
   const hit = cache.get(key);
   if (hit) return hit;
-  const bezel = Math.min(h / 2, 22);
-  const map = buildMap(w, h, bezel, 0.3 * strength);
+  const bezel = Math.min(h / 2, 26);
+  const map = buildMap(w, h, bezel, 0.4 * strength);
   if (!map) return null;
   if (!defs) {
     const svg = document.createElementNS(NS, 'svg');

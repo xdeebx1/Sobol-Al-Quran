@@ -21,7 +21,7 @@ body {
 }
 
 /* ---- Surfaces: tint + specular sheen + bright rim, no blur ---- */
-.home-path-card, .quran-reciter-card, .quran-surah-option, .card, .rec, .hd, .dh, .radio, .box, .shead,
+.radio-card, .home-path-card, .quran-reciter-card, .quran-surah-option, .card, .rec, .hd, .dh, .radio, .box, .shead,
 .developer-card, .hadith-list__item, .hadith-searchbox,
 .quran-listening__menu-option, .quran-playlist__play-item, .radio-device__station-option,
 .assistant-chat__bubble, .radio-directory-header, .hadith-filters, .quran-reciter-categories > section,
