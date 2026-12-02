@@ -1,5 +1,6 @@
 'use client';
 
+import { getStaticSurahName } from '@/lib/surah-names';
 import * as React from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
@@ -629,7 +630,7 @@ export function QuranListeningPlayer({
             </div>
             <div className="quran-listening__track-copy">
               <p className="quran-listening__surah">
-                {currentSurah?.name ?? `سورة ${player.currentSurahNumber ?? ''}`}
+                {currentSurah?.name ?? (player.currentSurahNumber ? `سورة ${getStaticSurahName(player.currentSurahNumber)}` : '')}
               </p>
               {currentSurah?.englishName && (
                 <p className="quran-listening__surah-en" dir="ltr" lang="en">{currentSurah.englishName}</p>

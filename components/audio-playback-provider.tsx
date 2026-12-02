@@ -1,5 +1,6 @@
 'use client';
 
+import { getStaticSurahName } from '@/lib/surah-names';
 import * as React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -284,7 +285,7 @@ export function AudioPlaybackProvider({ children }: { children: React.ReactNode 
           </button>
           <button type="button" className="global-audio-player__track" onClick={() => openMainPlayer()}>
             <span className="global-audio-player__title">
-              {selectedStation?.name ?? `سورة ${quran.currentSurahNumber}`}
+              {selectedStation?.name ?? (quran.currentSurahNumber ? `سورة ${getStaticSurahName(quran.currentSurahNumber)}` : 'تلاوة القرآن')}
             </span>
             <span className="global-audio-player__subtitle">
               {isRadioSelected ? 'إذاعة القرآن الكريم' : reciter?.name ?? 'تلاوة القرآن الكريم'}

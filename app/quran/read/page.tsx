@@ -1,5 +1,6 @@
 'use client';
 
+import { getStaticSurahName } from '@/lib/surah-names';
 import * as React from 'react';
 import { Link } from 'react-router-dom';
 import { PageLayout } from '@/components/page-layout';
@@ -96,7 +97,7 @@ export default function QuranPage() {
   readingPageIndexRef.current = readingPageIndex;
   const [surahLoading, setSurahLoading] = React.useState(false);
   const [readerMode, setReaderMode] = React.useState(false);
-  const [indexOpen, setIndexOpen] = React.useState(true);
+  const [indexOpen, setIndexOpen] = React.useState(false);
   const [activeTab, setActiveTab] = React.useState('surahs');
   const [playerVisible, setPlayerVisible] = React.useState(false);
   const playerIdleTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -232,6 +233,7 @@ export default function QuranPage() {
         readingPageIndexRef.current = nextPageIndex;
         setReadingPageIndex(nextPageIndex);
         setSelectedSurah(surah);
+        if (surahNumber < 114) void fetchSurahText(surahNumber + 1).catch(() => undefined);
       }
     } catch {
       if (!controller.signal.aborted) setSurahError('تعذر تحميل السورة، تحقق من اتصالك ثم حاول مجددًا');
@@ -715,7 +717,7 @@ export default function QuranPage() {
             <div className="quran-reader-player__header">
               <div className="min-w-0">
                 <p className="truncate font-kufi font-bold">
-                  {playerSurah?.name ?? `سورة ${player.currentSurahNumber}`}
+                  {playerSurah?.name ?? `سورة ${getStaticSurahName(player.currentSurahNumber)}`}
                   <span className="mx-2 text-muted-foreground">·</span>
                   {reciter.name}
                 </p>

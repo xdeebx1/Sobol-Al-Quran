@@ -603,6 +603,83 @@ interface ApiEnvelope<T> {
   data: T;
 }
 
+const CACHE_DB = 'sobol-quran-cache';
+const CACHE_STORE = 'api';
+const CACHE_VERSION_KEY = 'v1:';
+const memoryCache = new Map<string, unknown>();
+const inflight = new Map<string, Promise<unknown>>();
+
+function openCacheDb(): Promise<IDBDatabase | null> {
+  if (typeof indexedDB === 'undefined') return Promise.resolve(null);
+  return new Promise((resolve) => {
+    try {
+      const req = indexedDB.open(CACHE_DB, 1);
+      req.onupgradeneeded = () => req.result.createObjectStore(CACHE_STORE);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
+async function cacheRead<T>(key: string): Promise<T | undefined> {
+  if (memoryCache.has(key)) return memoryCache.get(key) as T;
+  const db = await openCacheDb();
+  if (!db) return undefined;
+  return new Promise((resolve) => {
+    try {
+      const req = db.transaction(CACHE_STORE).objectStore(CACHE_STORE).get(CACHE_VERSION_KEY + key);
+      req.onsuccess = () => {
+        if (req.result !== undefined) memoryCache.set(key, req.result);
+        resolve(req.result as T | undefined);
+      };
+      req.onerror = () => resolve(undefined);
+    } catch {
+      resolve(undefined);
+    }
+  });
+}
+
+async function cacheWrite(key: string, value: unknown): Promise<void> {
+  memoryCache.set(key, value);
+  const db = await openCacheDb();
+  if (!db) return;
+  try {
+    db.transaction(CACHE_STORE, 'readwrite').objectStore(CACHE_STORE).put(value, CACHE_VERSION_KEY + key);
+  } catch {
+    /* cache is best effort */
+  }
+}
+
+/** Quran text never changes, so validated responses are kept for good (memory + IndexedDB). */
+async function fetchCachedApiData<T>(
+  path: string,
+  validate: (data: T) => void,
+  signal?: AbortSignal
+): Promise<T> {
+  const cached = await cacheRead<T>(path);
+  if (cached !== undefined) {
+    try {
+      validate(cached);
+      return cached;
+    } catch {
+      /* bad cache entry, refetch */
+    }
+  }
+  let pending = inflight.get(path) as Promise<T> | undefined;
+  if (!pending) {
+    pending = fetchApiData<T>(path).then((data) => {
+      validate(data);
+      void cacheWrite(path, data);
+      return data;
+    }).finally(() => inflight.delete(path));
+    inflight.set(path, pending);
+  }
+  if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
+  return pending;
+}
+
 async function fetchApiData<T>(
   path: string,
   signal?: AbortSignal,
@@ -622,16 +699,15 @@ async function fetchApiData<T>(
 }
 
 export async function fetchSurahList(signal?: AbortSignal): Promise<SurahMeta[]> {
-  const surahs = await fetchApiData<SurahMeta[]>('surah', signal);
-  if (
-    !Array.isArray(surahs) ||
-    surahs.length !== 114 ||
-    surahs.some((surah, index) => surah.number !== index + 1)
-  ) {
-    throw new Error('Quran API returned an incomplete or unordered surah list');
-  }
-
-  return surahs;
+  return fetchCachedApiData<SurahMeta[]>('surah', (surahs) => {
+    if (
+      !Array.isArray(surahs) ||
+      surahs.length !== 114 ||
+      surahs.some((surah, index) => surah.number !== index + 1)
+    ) {
+      throw new Error('Quran API returned an incomplete or unordered surah list');
+    }
+  }, signal);
 }
 
 export async function fetchSurahText(
@@ -643,26 +719,21 @@ export async function fetchSurahText(
     throw new RangeError('Surah number must be between 1 and 114');
   }
 
-  const surah = await fetchApiData<QuranSurah>(
-    `surah/${surahNumber}/quran-uthmani`,
-    signal,
-    cache
-  );
-  if (
-    surah.number !== surahNumber ||
-    !Array.isArray(surah.ayahs) ||
-    surah.ayahs.length !== surah.numberOfAyahs ||
-    surah.ayahs.some((ayah, index) =>
-      ayah.numberInSurah !== index + 1 ||
-      !Number.isInteger(ayah.page) ||
-      ayah.page < 1 ||
-      ayah.page > 604
-    )
-  ) {
-    throw new Error(`Quran API returned incomplete data for surah ${surahNumber}`);
-  }
-
-  return surah;
+  return fetchCachedApiData<QuranSurah>(`surah/${surahNumber}/quran-uthmani`, (surah) => {
+    if (
+      surah.number !== surahNumber ||
+      !Array.isArray(surah.ayahs) ||
+      surah.ayahs.length !== surah.numberOfAyahs ||
+      surah.ayahs.some((ayah, index) =>
+        ayah.numberInSurah !== index + 1 ||
+        !Number.isInteger(ayah.page) ||
+        ayah.page < 1 ||
+        ayah.page > 604
+      )
+    ) {
+      throw new Error(`Quran API returned incomplete data for surah ${surahNumber}`);
+    }
+  }, signal);
 }
 
 export async function searchQuran(
