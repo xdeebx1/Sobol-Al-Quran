@@ -226,3 +226,33 @@ body {
   html[data-mnav="tabs"] .lg-tabs a[aria-current="page"] { color: var(--teal); }
   html[data-mnav="tabs"] body { padding-bottom: 150px; }
 }
+
+/* ===== Drag interaction + stronger edge optics ===== */
+.lg-nav a, .lg-tabs a, .lg-chips a[aria-current="page"] { touch-action: none; user-select: none; -webkit-user-select: none; }
+.lg-nav a[data-hover], .lg-tabs a[data-hover], .lg-chips a[data-hover] { color: var(--teal); }
+.lg-drop.is-dragging {
+  scale: 1.16 1.22;
+  box-shadow:
+    inset 2px 3px 2px rgba(255, 255, 255, 1),
+    inset -2px -3px 4px rgba(18, 70, 60, 0.32),
+    inset 0 0 22px rgba(255, 255, 255, 0.6),
+    0 16px 30px rgba(18, 70, 60, 0.28),
+    0 2px 5px rgba(18, 70, 60, 0.28);
+}
+.lg-drop::before {            /* bright specular arc on the top-left rim */
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0) 28%, rgba(255,255,255,0) 72%, rgba(255,255,255,0.6) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  padding: 1.5px;
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+.lg-refract .lg-drop.is-dragging {
+  -webkit-backdrop-filter: url(#lg-refract) blur(0.5px) saturate(2.2) brightness(1.12);
+  backdrop-filter: url(#lg-refract) blur(0.5px) saturate(2.2) brightness(1.12);
+}
+.lg-nav a, .lg-tabs a, .lg-chips a { -webkit-user-drag: none; }

@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X, BookOpen, BookMarked, Headphones, Radio, MessageCircle } from 'lucide-react';
 import {
   Sheet,
@@ -35,6 +35,9 @@ function Logo() {
 
 export function Navbar() {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const navigateRef = React.useRef(navigate);
+  navigateRef.current = navigate;
   const [scrolled, setScrolled] = React.useState(false);
 
   React.useEffect(() => {
@@ -91,7 +94,89 @@ export function Navbar() {
     const ro = new ResizeObserver(() => navs.forEach((nav) => place(nav, false)));
     navs.forEach((nav) => ro.observe(nav));
     document.fonts?.ready.then(() => navs.forEach((nav) => place(nav, false)));
-    return () => ro.disconnect();
+    // Drag the drop across the tabs: it follows the finger, grows, then snaps to the nearest tab.
+    const cleanups = navs.map((nav) => {
+      const drop = nav.querySelector<HTMLElement>('.lg-drop');
+      if (!drop) return () => undefined;
+      const links = () => Array.from(nav.querySelectorAll<HTMLAnchorElement>('a'));
+      let startX = 0;
+      let dragging = false;
+      let armed = false;
+      let moved = false;
+      let grab = 0;
+      const nearest = (cx: number) => {
+        let best: HTMLAnchorElement | null = null;
+        let bestD = Infinity;
+        links().forEach((a) => {
+          const d = Math.abs(a.offsetLeft + a.offsetWidth / 2 - cx);
+          if (d < bestD) { bestD = d; best = a; }
+        });
+        return best as HTMLAnchorElement | null;
+      };
+      const localX = (e: PointerEvent) => e.clientX - nav.getBoundingClientRect().left + nav.scrollLeft;
+      const down = (e: PointerEvent) => {
+        const a = (e.target as HTMLElement).closest('a');
+        if (!a || e.button > 0) return;
+        const isChips = nav.classList.contains('lg-chips');
+        if (isChips && a.getAttribute('aria-current') !== 'page') return;
+        armed = true; dragging = false; moved = false;
+        startX = e.clientX;
+        const active = nav.querySelector<HTMLElement>('a[aria-current="page"]');
+        grab = active ? localX(e) - (active.offsetLeft + active.offsetWidth / 2) : 0;
+      };
+      const move = (e: PointerEvent) => {
+        if (!armed) return;
+        if (!dragging && Math.abs(e.clientX - startX) > 6) {
+          dragging = true;
+          moved = true;
+          nav.setPointerCapture(e.pointerId);
+          drop.classList.add('is-dragging');
+          drop.style.transition = 'transform 0.08s linear, scale 0.25s cubic-bezier(0.34,1.45,0.5,1), width 0.25s, height 0.25s';
+        }
+        if (!dragging) return;
+        const w = drop.offsetWidth;
+        const x = Math.max(0, Math.min(nav.scrollWidth - w, localX(e) - grab - w / 2));
+        drop.style.transform = `translate3d(${x}px, ${drop.offsetTop}px, 0)`;
+        const n = nearest(x + w / 2);
+        links().forEach((a) => a.toggleAttribute('data-hover', a === n));
+      };
+      const up = () => {
+        if (!armed) return;
+        armed = false;
+        links().forEach((a) => a.removeAttribute('data-hover'));
+        if (!dragging) return;
+        dragging = false;
+        drop.classList.remove('is-dragging');
+        drop.style.transition = '';
+        const w = drop.offsetWidth;
+        const x = parseFloat(/translate3d\(([-\d.]+)px/.exec(drop.style.transform)?.[1] ?? '0');
+        const n = nearest(x + w / 2);
+        if (n) {
+          const href = n.getAttribute('href');
+          if (href && n.getAttribute('aria-current') !== 'page') navigateRef.current(href);
+          else place(nav, true);
+        }
+      };
+      const click = (e: MouseEvent) => {
+        if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; }
+      };
+      nav.addEventListener('pointerdown', down);
+      nav.addEventListener('pointermove', move);
+      nav.addEventListener('pointerup', up);
+      nav.addEventListener('pointercancel', up);
+      nav.addEventListener('click', click, true);
+      return () => {
+        nav.removeEventListener('pointerdown', down);
+        nav.removeEventListener('pointermove', move);
+        nav.removeEventListener('pointerup', up);
+        nav.removeEventListener('pointercancel', up);
+        nav.removeEventListener('click', click, true);
+      };
+    });
+    return () => {
+      ro.disconnect();
+      cleanups.forEach((c) => c());
+    };
   }, [pathname]);
 
   return (
@@ -105,7 +190,7 @@ export function Navbar() {
         <nav aria-label="التنقل الرئيسي" data-drop className="lg-nav">
           <span className="lg-drop" aria-hidden="true" />
           {navLinks.map((link) => (
-            <Link key={link.href} to={link.href} aria-current={isActive(link.href) ? 'page' : undefined}>
+            <Link key={link.href} to={link.href} draggable={false} aria-current={isActive(link.href) ? 'page' : undefined}>
               {link.label}
             </Link>
           ))}
@@ -157,7 +242,7 @@ export function Navbar() {
         {navLinks.map((link) => {
           const Icon = link.icon;
           return (
-            <Link key={link.href} to={link.href} aria-current={isActive(link.href) ? 'page' : undefined}>
+            <Link key={link.href} to={link.href} draggable={false} aria-current={isActive(link.href) ? 'page' : undefined}>
               <Icon className="h-4 w-4" aria-hidden="true" />
               <span>{link.label}</span>
             </Link>
@@ -170,7 +255,7 @@ export function Navbar() {
       {navLinks.map((link) => {
         const Icon = link.icon;
         return (
-          <Link key={link.href} to={link.href} aria-current={isActive(link.href) ? 'page' : undefined}>
+          <Link key={link.href} to={link.href} draggable={false} aria-current={isActive(link.href) ? 'page' : undefined}>
             <Icon className="h-5 w-5" aria-hidden="true" />
             <span>{link.label}</span>
           </Link>
