@@ -314,8 +314,10 @@ export default function HadithPage() {
             <span>{pageCount > 1 ? `صفحة ${currentPage} من ${pageCount}` : `${filteredHadiths.length} حديث`}</span>
           </div>
           {isLoading && filteredHadiths.length === 0 ? (
-            <div className="hadith-empty" role="status">
-              جارٍ تحميل الأحاديث...
+            <div className="hadith-sections" role="status" aria-label="جارٍ تحميل الأحاديث">
+              {Array.from({ length: 4 }, (_, index) => (
+                <div key={index} aria-hidden="true" className="h-32 animate-pulse rounded-2xl border border-border/50 bg-muted/60" />
+              ))}
             </div>
           ) : filteredHadiths.length === 0 ? (
             <div className="hadith-empty">

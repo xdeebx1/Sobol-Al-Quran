@@ -17,7 +17,7 @@ const MEDIA_ASSETS: Record<string, MediaAsset> = {
 };
 
 const MEDIA_BASE_URL =
-  'https://media.githubusercontent.com/media/01283865399/Sobol-Al-Quran/main/public/assets/';
+  'https://media.githubusercontent.com/media/xdeebx1/Sobol-Al-Quran/main/public/assets/';
 
 export const config = { path: '/api/media/*' };
 

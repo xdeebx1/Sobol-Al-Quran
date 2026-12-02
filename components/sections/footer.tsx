@@ -13,7 +13,6 @@ const footerLinks = {
   ],
   'المزيد': [
     { label: 'سياسة الخصوصية', href: '/privacy' },
-    { label: 'اتصل بنا', href: 'mailto:hello@sobol.app' },
   ],
 };
 
@@ -24,7 +23,7 @@ export function Footer() {
         <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
           <div className="lg:col-span-1">
             <Link to="/" className="logo" aria-label="الصفحة الرئيسية">
-              <span className="font-kufi text-2xl font-black text-gold-gradient">نور</span>
+              <span className="font-kufi text-2xl font-black text-gold-gradient">سُبُل</span>
             </Link>
             <p className="mt-4 max-w-xs text-sm leading-7 text-muted-foreground">
               موقع إسلامي عربي يجمع بين التلاوة، الحديث، والإذاعة في تجربة هادئة وداعمة.
@@ -61,7 +60,7 @@ export function Footer() {
 
         <Link to="/developer" className="developer-credit" aria-label="التعرف على مطوّر موقع سُبُل">
           <span className="developer-credit__avatar">
-            <img src="/images/developer-ahmed.jpg" alt="" />
+            <img loading="lazy" decoding="async" src="/images/developer-ahmed.jpg" alt="" />
           </span>
           <span className="developer-credit__copy">
             <small><Code2 aria-hidden="true" /> تصميم وتطوير</small>
@@ -75,7 +74,7 @@ export function Footer() {
         </Link>
 
         <div className="mt-8 flex flex-col items-center justify-between gap-3 border-t border-border pt-5 text-sm text-muted-foreground md:flex-row">
-          <p>© 2025 نور — جميع الحقوق محفوظة</p>
+          <p>© {new Date().getFullYear()} سُبُل — جميع الحقوق محفوظة</p>
           <div className="flex items-center gap-4">
             <Link to="/privacy" className="hover:text-gold">سياسة الخصوصية</Link>
             <Link to="/terms" className="hover:text-gold">الشروط</Link>

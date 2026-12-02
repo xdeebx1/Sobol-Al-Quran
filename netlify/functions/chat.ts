@@ -257,9 +257,16 @@ function getSiteAnswer(question: string): { answer: string; sources: ChatSource[
     };
   }
 
-  const matchedSection = SITE_SECTIONS.find(({ keywords }) =>
-    keywords.some((keyword) => containsSiteKeyword(normalizedQuestion, keyword))
-  );
+  // Only use the canned section shortcut for short or navigation-style questions.
+  // Content questions (e.g. "ما فضل سورة الكهف؟") go to the model instead.
+  const isNavigationQuestion =
+    normalizedQuestion.split(' ').filter(Boolean).length <= 3 ||
+    /(?:افتح|ابحث عن|اين|فين|رابط|صفحه|قسم|كيف (?:ا)?(?:ستمع|قرا|ابحث|اوصل)|اريد ان (?:ا)?(?:ستمع|قرا))/i.test(normalizedQuestion);
+  const matchedSection = isNavigationQuestion
+    ? SITE_SECTIONS.find(({ keywords }) =>
+        keywords.some((keyword) => containsSiteKeyword(normalizedQuestion, keyword))
+      )
+    : undefined;
   if (matchedSection) {
     return { answer: matchedSection.answer, sources: [matchedSection.source] };
   }

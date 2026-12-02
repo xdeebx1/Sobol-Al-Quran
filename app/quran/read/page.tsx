@@ -7,6 +7,8 @@ import {
   BookOpen,
   Home,
   List,
+  Moon,
+  Sun,
   Search,
   Play,
   Pause,
@@ -36,6 +38,8 @@ import { searchQuranInMemory } from '@/lib/quran-search';
 import { useAudioNavigation, useQuranPlayback } from '@/components/audio-playback-provider';
 
 const SEARCH_PAGE_SIZE = 50;
+const LAST_READ_KEY = 'subul-quran-last-read';
+const THEME_KEY = 'subul-quran-reader-theme';
 const FEATURED_SURAH_NUMBERS = [1, 18, 36, 55, 67, 112];
 
 function formatTime(seconds: number): string {
@@ -112,7 +116,7 @@ export default function QuranPage() {
   const surahRequestRef = React.useRef<AbortController | null>(null);
   const requestedSurahRef = React.useRef<number | null>(null);
 
-  const [fontSize, setFontSize] = React.useState(2);
+  const [fontSize] = React.useState(2);
   const [copyError, setCopyError] = React.useState('');
 
   const { quran: player } = useQuranPlayback();
@@ -203,7 +207,7 @@ export default function QuranPage() {
 
   const loadSurah = React.useCallback(async (
     surahNumber: number,
-    pagePosition: 'first' | 'last' = 'first'
+    pagePosition: 'first' | 'last' | number = 'first'
   ) => {
     surahRequestRef.current?.abort();
     const controller = new AbortController();
@@ -222,7 +226,9 @@ export default function QuranPage() {
       const surah = await fetchSurahText(surahNumber, controller.signal);
       if (!controller.signal.aborted) {
         const pageCount = new Set(surah.ayahs.map((ayah) => ayah.page)).size;
-        const nextPageIndex = pagePosition === 'last' ? Math.max(0, pageCount - 1) : 0;
+        const nextPageIndex = typeof pagePosition === 'number'
+          ? Math.max(0, Math.min(pageCount - 1, pagePosition))
+          : pagePosition === 'last' ? Math.max(0, pageCount - 1) : 0;
         readingPageIndexRef.current = nextPageIndex;
         setReadingPageIndex(nextPageIndex);
         setSelectedSurah(surah);
@@ -327,6 +333,45 @@ export default function QuranPage() {
     return Array.from(pages, ([pageNumber, ayahs]) => ({ pageNumber, ayahs }));
   }, [selectedSurah]);
   const currentReadingPage = readingPages[readingPageIndex];
+  const [lastRead, setLastRead] = React.useState<{ surah: number; page: number } | null>(() => {
+    try {
+      const raw = window.localStorage.getItem(LAST_READ_KEY);
+      const parsed = raw ? (JSON.parse(raw) as { surah?: unknown; page?: unknown }) : null;
+      return parsed && Number.isInteger(parsed.surah) && Number.isInteger(parsed.page)
+        ? { surah: parsed.surah as number, page: parsed.page as number }
+        : null;
+    } catch {
+      return null;
+    }
+  });
+  React.useEffect(() => {
+    if (!selectedSurah || surahLoading) return;
+    const value = { surah: selectedSurah.number, page: readingPageIndex };
+    setLastRead(value);
+    try {
+      window.localStorage.setItem(LAST_READ_KEY, JSON.stringify(value));
+    } catch {
+      /* storage unavailable: skip saving */
+    }
+  }, [selectedSurah, readingPageIndex, surahLoading]);
+  const [lightTheme, setLightTheme] = React.useState(() => {
+    try {
+      return window.localStorage.getItem(THEME_KEY) === 'light';
+    } catch {
+      return false;
+    }
+  });
+  const toggleTheme = () => {
+    setLightTheme((value) => {
+      const next = !value;
+      try {
+        window.localStorage.setItem(THEME_KEY, next ? 'light' : 'dark');
+      } catch {
+        /* storage unavailable: theme applies for this visit only */
+      }
+      return next;
+    });
+  };
   const surahDisplayName = selectedSurah ? getSurahDisplayName(selectedSurah.name) : '';
 
   const navigateToPage = React.useCallback((nextIndex: number, behavior: ScrollBehavior = 'smooth') => {
@@ -538,7 +583,7 @@ export default function QuranPage() {
     <PageLayout
       showHomeLink={!immersiveReading}
       hideNavbar={immersiveReading}
-      mainClassName={cn('quran-reader-shell', immersiveReading && 'quran-reader-shell--immersive')}
+      mainClassName={cn('quran-reader-shell', immersiveReading && 'quran-reader-shell--immersive', lightTheme && 'quran-reader-theme-light')}
     >
       <div className={cn(
         'quran-reader-content w-full px-4 py-7 lg:px-8 lg:py-9',
@@ -565,6 +610,18 @@ export default function QuranPage() {
               onClick={() => setIndexOpen((open) => !open)}
             >
               <List className="h-4 w-4" aria-hidden="true" />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="quran-reader-immersive-action"
+              aria-label={lightTheme ? 'مظهر المصحف الداكن' : 'مظهر المصحف الفاتح'}
+              aria-pressed={lightTheme}
+              title={lightTheme ? 'مظهر داكن' : 'مظهر فاتح'}
+              onClick={toggleTheme}
+            >
+              {lightTheme ? <Moon className="h-4 w-4" aria-hidden="true" /> : <Sun className="h-4 w-4" aria-hidden="true" />}
             </Button>
           </div>
         )}
@@ -593,6 +650,16 @@ export default function QuranPage() {
                   <X className="h-4 w-4" aria-hidden="true" />
                 </Button>
               </div>
+              {lastRead && surahList.some((surah) => surah.number === lastRead.surah) && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="mx-4 mb-2 justify-center border-amber-400/60 bg-transparent font-cairo text-amber-200 hover:bg-amber-200/10 hover:text-amber-100"
+                  onClick={() => void loadSurah(lastRead.surah, lastRead.page)}
+                >
+                  متابعة القراءة: {getSurahDisplayName(surahList.find((surah) => surah.number === lastRead.surah)?.name ?? '')}، صفحة {(lastRead.page + 1).toLocaleString('ar')}
+                </Button>
+              )}
               <div className="quran-surah-index__search">
                 <Search className="h-4 w-4" aria-hidden="true" />
                 <Input
@@ -825,14 +892,6 @@ export default function QuranPage() {
                 <List className="ml-2 h-4 w-4" aria-hidden="true" />
                 فهرس السور
               </Button>
-              <div className="flex items-center gap-1">
-                <Button variant="outline" size="icon" aria-label="تصغير الخط" onClick={() => setFontSize((p) => Math.max(0, p - 1))} className="rounded-lg h-9 w-9">
-                  <span className="text-xs font-bold">أ-</span>
-                </Button>
-                <Button variant="outline" size="icon" aria-label="تكبير الخط" onClick={() => setFontSize((p) => Math.min(4, p + 1))} className="rounded-lg h-9 w-9">
-                  <span className="text-sm font-bold">أ+</span>
-                </Button>
-              </div>
             </div>
           </div>
           )}

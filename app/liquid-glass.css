@@ -1,0 +1,399 @@
+/* ===== Liquid glass theme layer (loaded last; layout untouched) =====
+   Blur is limited to a few layers (header, nav, drop, icon buttons, player, sheets, composer).
+   Cards use translucent gradients + specular rims only, so mobile scrolling stays cheap. */
+:root {
+  --lg-tint: rgba(255, 255, 255, 0.34);
+  --lg-tint-strong: rgba(255, 255, 255, 0.52);
+  --lg-rim: rgba(255, 255, 255, 0.62);
+  --lg-spec: rgba(255, 255, 255, 0.95);
+  --lg-shadow: 0 10px 30px rgba(18, 70, 60, 0.11), 0 2px 6px rgba(18, 70, 60, 0.06);
+  --lg-spring: cubic-bezier(0.34, 1.45, 0.5, 1);
+}
+
+/* Colour behind the glass so it has something to bend */
+body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(60vmax 45vmax at 8% -8%, rgba(18, 107, 96, 0.30), transparent 60%),
+    radial-gradient(55vmax 40vmax at 100% 18%, rgba(133, 101, 30, 0.24), transparent 62%),
+    radial-gradient(50vmax 40vmax at 30% 105%, rgba(70, 150, 190, 0.22), transparent 62%);
+  background-attachment: fixed;
+}
+
+/* ---- Surfaces: tint + specular sheen + bright rim, no blur ---- */
+.radio-card, .home-path-card, .quran-reciter-card, .quran-surah-option, .card, .rec, .hd, .dh, .radio, .box, .shead,
+.developer-card, .hadith-list__item, .hadith-searchbox,
+.quran-listening__menu-option, .quran-playlist__play-item, .radio-device__station-option,
+.assistant-chat__bubble, .radio-directory-header, .hadith-filters, .quran-reciter-categories > section,
+[class*="bg-card"][class*="rounded-"], [class*="bg-background"][class*="rounded-"] {
+  background:
+    radial-gradient(120% 80% at 0% 0%, rgba(255, 255, 255, 0.62), transparent 52%),
+    linear-gradient(160deg, var(--lg-tint-strong), var(--lg-tint)),
+    transparent;
+  border: 1px solid var(--lg-rim);
+  box-shadow:
+    inset 0 1.5px 0 var(--lg-spec),
+    inset 1px 0 0 rgba(255, 255, 255, 0.5),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 0 26px rgba(255, 255, 255, 0.30),
+    var(--lg-shadow);
+  transition: transform 0.35s var(--lg-spring), box-shadow 0.3s ease, border-color 0.3s ease;
+}
+.home-path-card:hover, .quran-reciter-card:hover, .quran-surah-option:hover {
+  transform: translate3d(0, -3px, 0) scale(1.012);
+}
+.home-path-card:active, .quran-reciter-card:active, .quran-surah-option:active { transform: scale(0.985); }
+
+/* ---- Blurred layers ---- */
+.bar {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.34));
+  -webkit-backdrop-filter: blur(22px) saturate(1.9);
+  backdrop-filter: blur(22px) saturate(1.9);
+  border-bottom: 1px solid var(--lg-rim);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.5), 0 8px 28px rgba(18, 70, 60, 0.08);
+}
+.bar nav.lg-nav {
+  position: relative;
+  background: rgba(255, 255, 255, 0.30);
+  -webkit-backdrop-filter: blur(14px) saturate(1.6);
+  backdrop-filter: blur(14px) saturate(1.6);
+  border: 1px solid var(--lg-rim);
+  box-shadow: inset 0 1.5px 0 var(--lg-spec), inset 0 -1px 0 rgba(255, 255, 255, 0.3), 0 6px 20px rgba(18, 70, 60, 0.07);
+}
+.bar nav.lg-nav a { position: relative; z-index: 1; }
+.bar nav.lg-nav a[aria-current="page"] {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--teal);
+  font-weight: 700;
+}
+
+.ibtn, .assistant-chat__composer {
+  background: var(--lg-tint);
+  border: 1px solid var(--lg-rim);
+  -webkit-backdrop-filter: blur(16px) saturate(1.7);
+  backdrop-filter: blur(16px) saturate(1.7);
+  box-shadow: inset 0 1.5px 0 var(--lg-spec), inset 0 -1px 0 rgba(255, 255, 255, 0.3), 0 6px 18px rgba(18, 70, 60, 0.08);
+}
+
+/* ---- Water drop nav indicator ---- */
+.lg-drop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: 999px;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, width;
+  transform-origin: 50% 50%;
+  transition:
+    transform 0.55s var(--lg-spring),
+    width 0.55s var(--lg-spring),
+    height 0.55s var(--lg-spring),
+    opacity 0.2s ease;
+  background:
+    radial-gradient(90% 120% at 25% 0%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 55%),
+    linear-gradient(180deg, rgba(18, 107, 96, 0.14), rgba(18, 107, 96, 0.05));
+  -webkit-backdrop-filter: blur(5px) saturate(2) brightness(1.06);
+  backdrop-filter: blur(5px) saturate(2) brightness(1.06);
+  box-shadow:
+    inset 1.5px 2px 1px rgba(255, 255, 255, 0.95),
+    inset -1px -2px 3px rgba(18, 70, 60, 0.28),
+    inset 0 0 12px rgba(255, 255, 255, 0.45),
+    0 8px 18px rgba(18, 70, 60, 0.22),
+    0 1px 3px rgba(18, 70, 60, 0.25);
+}
+.lg-refract .lg-drop {
+  -webkit-backdrop-filter: url(#lg-refract) blur(1px) saturate(2) brightness(1.08);
+  backdrop-filter: url(#lg-refract) blur(1px) saturate(2) brightness(1.08);
+}
+/* squash and stretch while travelling */
+.lg-drop.is-moving { animation: lg-stretch 0.5s var(--lg-spring); }
+@keyframes lg-stretch {
+  0% { scale: 1 1; }
+  35% { scale: 1.22 0.86; }
+  70% { scale: 0.96 1.08; }
+  100% { scale: 1 1; }
+}
+
+@media (max-width: 760px) {
+  /* keep the number of blurred layers small on phones */
+  .bar nav.lg-nav, .assistant-chat__composer { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lg-drop, .home-path-card, .quran-reciter-card, .quran-surah-option { transition: none; animation: none; }
+  .lg-drop.is-moving { animation: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .bar, .bar nav.lg-nav, .ibtn, .lg-drop { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--bg2); }
+}
+
+/* ===== Navbar redesign ===== */
+.lg-navroot { display: contents; }
+
+/* floating glass header on every screen size */
+.bar {
+  top: calc(env(safe-area-inset-top, 0px) + 8px);
+  margin: 8px clamp(10px, 2vw, 24px) 0;
+  border: 1px solid var(--lg-rim);
+  border-radius: 26px;
+  box-shadow: inset 0 1.5px 0 var(--lg-spec), inset 0 -1px 0 rgba(255, 255, 255, 0.3), 0 12px 34px rgba(18, 70, 60, 0.12);
+}
+.bar .wrap { min-height: 56px; }
+.bar nav.lg-nav a { padding: 7px 18px; font-weight: 600; }
+
+/* phone chips (top option) */
+.bar nav.lg-chips { display: none; }
+.lg-tabs { display: none; }
+.lg-drop { z-index: 0; }
+
+@media (max-width: 1023px) {
+  .bar nav.lg-nav { display: none; }
+  .bar nav.lg-chips {
+    display: flex;
+    position: relative;
+    gap: 4px;
+    margin: 0 10px 10px;
+    padding: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-radius: 999px;
+    max-width: none;
+    background: rgba(255, 255, 255, 0.28);
+    border: 1px solid var(--lg-rim);
+    box-shadow: inset 0 1.5px 0 var(--lg-spec), inset 0 -1px 0 rgba(255, 255, 255, 0.3);
+    -webkit-overflow-scrolling: touch;
+  }
+  .bar nav.lg-chips::-webkit-scrollbar { display: none; }
+  .bar nav.lg-chips a {
+    position: relative;
+    z-index: 1;
+    flex: 1 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--mute);
+    text-decoration: none;
+    white-space: nowrap;
+    background: transparent;
+    -webkit-tap-highlight-color: transparent;
+    transition: color 0.25s ease;
+  }
+  .bar nav.lg-chips a[aria-current="page"] { color: var(--teal); background: transparent; border: 0; box-shadow: none; }
+  .bar .wrap { justify-content: space-between; min-height: 52px; padding-block: 2px; }
+}
+
+/* phone bottom tab bar (alternative, enabled with <html data-mnav="tabs">) */
+@media (max-width: 1023px) {
+  html[data-mnav="tabs"] .bar nav.lg-chips { display: none; }
+  html[data-mnav="tabs"] .lg-tabs {
+    display: flex;
+    position: fixed;
+    z-index: 130;
+    inset-inline: 14px;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    padding: 5px;
+    gap: 2px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.36);
+    border: 1px solid var(--lg-rim);
+    -webkit-backdrop-filter: blur(22px) saturate(1.9);
+    backdrop-filter: blur(22px) saturate(1.9);
+    box-shadow: inset 0 1.5px 0 var(--lg-spec), inset 0 -1px 0 rgba(255, 255, 255, 0.3), 0 14px 34px rgba(18, 70, 60, 0.18);
+  }
+  html[data-mnav="tabs"] .lg-tabs a {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 7px 4px 6px;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--mute);
+    text-decoration: none;
+  }
+  html[data-mnav="tabs"] .lg-tabs a[aria-current="page"] { color: var(--teal); }
+  html[data-mnav="tabs"] body { padding-bottom: 150px; }
+}
+
+/* ===== Drag interaction + stronger edge optics ===== */
+.lg-nav a, .lg-tabs a, .lg-chips a[aria-current="page"] { touch-action: none; user-select: none; -webkit-user-select: none; }
+.lg-nav a[data-hover], .lg-tabs a[data-hover], .lg-chips a[data-hover] { color: var(--teal); }
+.lg-drop.is-dragging {
+  scale: 1.16 1.22;
+  box-shadow:
+    inset 2px 3px 2px rgba(255, 255, 255, 1),
+    inset -2px -3px 4px rgba(18, 70, 60, 0.32),
+    inset 0 0 22px rgba(255, 255, 255, 0.6),
+    0 16px 30px rgba(18, 70, 60, 0.28),
+    0 2px 5px rgba(18, 70, 60, 0.28);
+}
+.lg-drop::before {            /* bright specular arc on the top-left rim */
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0) 28%, rgba(255,255,255,0) 72%, rgba(255,255,255,0.6) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  padding: 1.5px;
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+.lg-refract .lg-drop.is-dragging {
+  -webkit-backdrop-filter: url(#lg-refract) blur(0.5px) saturate(2.2) brightness(1.12);
+  backdrop-filter: url(#lg-refract) blur(0.5px) saturate(2.2) brightness(1.12);
+}
+.lg-nav a, .lg-tabs a, .lg-chips a { -webkit-user-drag: none; }
+
+/* ===== Full-screen listening player: glass over the ambience video ===== */
+.quran-listening--player .quran-listening__main {
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  background:
+    radial-gradient(130% 60% at 15% 0%, rgba(255, 255, 255, 0.26), transparent 55%),
+    linear-gradient(165deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05) 45%, rgba(255, 255, 255, 0.10));
+  -webkit-backdrop-filter: blur(20px) saturate(1.9) brightness(1.08);
+  backdrop-filter: blur(20px) saturate(1.9) brightness(1.08);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.75),
+    inset 1px 0 0 rgba(255, 255, 255, 0.25),
+    inset 0 -1.5px 0 rgba(255, 255, 255, 0.18),
+    inset 0 0 40px rgba(255, 255, 255, 0.07),
+    0 30px 70px rgba(0, 0, 0, 0.42),
+    0 4px 14px rgba(0, 0, 0, 0.25);
+}
+/* text stays readable over any frame of the video */
+.quran-listening--player .quran-listening__main :is(.quran-listening__surah, .quran-listening__reciter, .quran-listening__status, .quran-listening__time) {
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+}
+.quran-listening--player .quran-listening__track,
+.quran-listening--player .quran-listening__controls {
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+  padding: 10px 12px;
+}
+.quran-listening--player .quran-listening__controls { padding: 8px 10px; }
+.quran-listening--player .quran-listening__play {
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  background:
+    radial-gradient(90% 90% at 30% 15%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.55)),
+    rgba(255, 255, 255, 0.7);
+  color: #0b3a33;
+  -webkit-backdrop-filter: blur(6px) saturate(1.8);
+  backdrop-filter: blur(6px) saturate(1.8);
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, 1),
+    inset 0 -3px 6px rgba(18, 107, 96, 0.25),
+    0 12px 28px rgba(0, 0, 0, 0.38);
+  transition: transform 0.3s var(--lg-spring), box-shadow 0.3s ease;
+}
+.quran-listening--player .quran-listening__play:active { transform: scale(0.92); }
+.quran-listening--player :is(.quran-listening__control, .quran-listening__favorite, .quran-listening__utility, .quran-listening__icon-button) {
+  transition: transform 0.25s var(--lg-spring), background 0.25s ease;
+}
+.quran-listening--player :is(.quran-listening__control, .quran-listening__favorite):active { transform: scale(0.9); }
+.quran-listening--player :is(.quran-listening__utility, .quran-listening__favorite, .quran-listening__icon-button) {
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  -webkit-backdrop-filter: blur(12px) saturate(1.7);
+  backdrop-filter: blur(12px) saturate(1.7);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.5), inset 0 -1px 0 rgba(255, 255, 255, 0.1), 0 6px 16px rgba(0, 0, 0, 0.22);
+}
+.lg-refract .quran-listening--player .quran-listening__play {
+  -webkit-backdrop-filter: url(#lg-refract) blur(1px) saturate(1.8);
+  backdrop-filter: url(#lg-refract) blur(1px) saturate(1.8);
+}
+.quran-listening--player .quran-listening__progress { filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.45)); }
+.quran-listening--player :is(.quran-listening__drawer, .quran-listening__ambience-menu) {
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.20), rgba(255, 255, 255, 0.08));
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  -webkit-backdrop-filter: blur(26px) saturate(1.9);
+  backdrop-filter: blur(26px) saturate(1.9);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.6), 0 24px 60px rgba(0, 0, 0, 0.4);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .quran-listening--player .quran-listening__main { background: rgba(14, 24, 24, 0.85); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* ===== iOS 26 style drop =====
+   Rest: flat dark pill under the active tab. Interaction (.is-lifted): the pill rises into an
+   oversized lens that magnifies the tab and shows a thin rainbow rim, then settles back. */
+.bar nav.lg-nav, .lg-tabs { overflow: visible; }
+.lg-drop {
+  z-index: 0;
+  background: linear-gradient(180deg, rgba(34, 74, 68, 0.92), rgba(16, 46, 42, 0.92));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 2px 6px rgba(18, 70, 60, 0.25);
+  transition:
+    transform 0.55s var(--lg-spring), width 0.55s var(--lg-spring), height 0.55s var(--lg-spring),
+    scale 0.4s var(--lg-spring), background 0.3s ease, box-shadow 0.3s ease, opacity 0.2s ease;
+}
+.lg-nav a[aria-current="page"], .lg-tabs a[aria-current="page"], .lg-chips a[aria-current="page"] { color: #fff; }
+[data-lifted] a[aria-current="page"] { color: var(--teal); }
+.lg-drop.is-lifted {
+  z-index: 2;
+  scale: 1.12 1.3;
+  background:
+    radial-gradient(80% 60% at 30% 8%, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 60%),
+    rgba(255, 255, 255, 0.07);
+  -webkit-backdrop-filter: blur(3px) saturate(1.6) brightness(1.12);
+  backdrop-filter: blur(3px) saturate(1.6) brightness(1.12);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(14, 40, 34, 0.3),
+    inset 2px 3px 2px rgba(255, 255, 255, 0.9),
+    inset -2px -3px 4px rgba(255, 255, 255, 0.45),
+    inset 0 0 18px rgba(255, 255, 255, 0.25),
+    0 14px 26px rgba(18, 70, 60, 0.3);
+}
+.lg-refract .lg-drop.is-lifted {
+  -webkit-backdrop-filter: var(--lens, blur(1px)) saturate(1.6) brightness(1.12);
+  backdrop-filter: var(--lens, blur(1px)) saturate(1.6) brightness(1.12);
+}
+/* thin rainbow rim (all browsers; on Chromium it rides on top of the real lens) */
+.lg-drop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: conic-gradient(from 200deg, rgba(255, 90, 120, 0.55), rgba(255, 210, 90, 0.5), rgba(90, 200, 255, 0.55), rgba(170, 110, 255, 0.5), rgba(255, 90, 120, 0.55));
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 100%);
+  mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 100%);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+.lg-drop.is-lifted::after { opacity: 0.9; }
+.bar nav.lg-nav a[aria-current="page"], .bar nav.lg-chips a[aria-current="page"], .lg-tabs a[aria-current="page"] { color: #fff; }
+.bar nav[data-lifted] a[aria-current="page"], .lg-tabs[data-lifted] a[aria-current="page"] { color: var(--teal); }
+
+/* ===== Tuned lens: rim from surface normals, less haze, lens on bars and play button ===== */
+.lg-drop.is-lifted { background: transparent; }
+.lg-refract .lg-drop.is-lifted {
+  -webkit-backdrop-filter: var(--lens, blur(1px)) saturate(1.35);
+  backdrop-filter: var(--lens, blur(1px)) saturate(1.35);
+}
+.lg-drop::before { background: var(--rim, none) center / 100% 100% no-repeat, linear-gradient(135deg, rgba(255,255,255,0.7) 0%, rgba(255,255,255,0) 28%, rgba(255,255,255,0) 72%, rgba(255,255,255,0.4) 100%); -webkit-mask: none; mask: none; padding: 0; }
+.lg-refract .lg-tabs, .lg-refract .bar nav.lg-nav {
+  -webkit-backdrop-filter: var(--lens-static, none) blur(12px) saturate(1.6);
+  backdrop-filter: var(--lens-static, none) blur(12px) saturate(1.6);
+}
+.lg-refract .quran-listening--player .quran-listening__play {
+  -webkit-backdrop-filter: var(--lens-static, none) saturate(1.6);
+  backdrop-filter: var(--lens-static, none) saturate(1.6);
+}
+html[data-mnav="tabs"] .lg-tabs a[aria-current="page"] { color: #fff; }
+html[data-mnav="tabs"] .lg-tabs[data-lifted] a[aria-current="page"] { color: var(--teal); }
