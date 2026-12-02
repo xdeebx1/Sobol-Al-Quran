@@ -57,14 +57,20 @@ function NotFoundPage() {
 
 export function App() {
   useRouteTitle();
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [pathname]);
   return (
     <Suspense
       fallback={
-        <div className="py-16 text-center text-muted-foreground" role="status">
-          جاري تحميل الصفحة...
+        <div className="route-loading" role="status" aria-live="polite">
+          <span className="route-loading__dot" aria-hidden="true" />
+          <span className="sr-only">جاري تحميل الصفحة...</span>
         </div>
       }
     >
+      <div key={pathname} className="route-fade">
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/quran" element={<QuranListeningHomePage />} />
@@ -82,6 +88,7 @@ export function App() {
         <Route path="/terms" element={<TermsPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
+      </div>
     </Suspense>
   );
 }

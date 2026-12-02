@@ -13,6 +13,7 @@ import '@fontsource/tajawal/latin-700.css';
 import '@fontsource/tajawal/arabic-800.css';
 import '@fontsource/tajawal/latin-800.css';
 import './app/globals.css';
+import './app/polish.css';
 
 const rootElement = document.getElementById('root');
 if (!rootElement) throw new Error('Missing root element');
