@@ -64,7 +64,7 @@ function ReciterDirectoryCard({
       >
         <div className="reciter-directory-card__portrait">
           {reciter.portraitUrl && !imageFailed ? (
-            <img loading="lazy" decoding="async"
+            <img decoding="async"
               src={reciter.portraitUrl}
               alt=""
               loading="lazy"

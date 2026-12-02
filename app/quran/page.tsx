@@ -74,7 +74,7 @@ function ReciterCard({
       >
         <div className="quran-reciter-card__portrait">
           {reciter.portraitUrl && (
-            <img loading="lazy" decoding="async"
+            <img decoding="async"
               src={reciter.portraitUrl}
               alt=""
               loading="lazy"
