@@ -65,7 +65,12 @@ export default async function handler(request: Request): Promise<Response> {
   }
 
   const stations: RadioStation[] = parsed.data.radios.filter((station) => {
-    const url = new URL(station.url);
+    let url: URL;
+    try {
+      url = new URL(station.url);
+    } catch {
+      return false;
+    }
     return (
       url.protocol === 'https:' &&
       ALLOWED_STREAM_HOSTS.has(url.hostname.toLowerCase())
