@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, BookOpen, ScrollText, MessageCircle } from 'lucide-react';
+import { Menu, X, BookOpen, BookMarked, Headphones, Radio, MessageCircle } from 'lucide-react';
 import {
   Sheet,
   SheetContent,
@@ -14,11 +14,11 @@ import {
 import { cn } from '@/lib/utils';
 
 const navLinks = [
-  { href: '/quran', label: 'استمع', icon: BookOpen },
+  { href: '/quran', label: 'استمع', icon: Headphones },
   { href: '/quran/read', label: 'القراءة', icon: BookOpen },
   { href: '/chat', label: 'المساعد', icon: MessageCircle },
-  { href: '/radio', label: 'الإذاعة', icon: ScrollText },
-  { href: '/hadith', label: 'الحديث', icon: ScrollText },
+  { href: '/radio', label: 'الإذاعة', icon: Radio },
+  { href: '/hadith', label: 'الحديث', icon: BookMarked },
 ];
 
 function Logo() {
