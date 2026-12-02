@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import * as React from 'react';
 import { Link, useLocation } from 'react-router-dom';
@@ -43,6 +43,10 @@ export function Navbar() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  const navRef = React.useRef<HTMLElement>(null);
+  const dropRef = React.useRef<HTMLSpanElement>(null);
+  const placed = React.useRef(false);
+
   const isActive = (href: string) => {
     if (
       href === '/quran' &&
@@ -51,6 +55,46 @@ export function Navbar() {
     return pathname === href || pathname.startsWith(href + '/');
   };
 
+  // Water-drop indicator: glides to the active link and stretches while moving.
+  React.useLayoutEffect(() => {
+    const nav = navRef.current;
+    const drop = dropRef.current;
+    if (!nav || !drop) return;
+    const place = () => {
+      const active = nav.querySelector<HTMLElement>('a[aria-current="page"]');
+      if (!active) {
+        drop.style.opacity = '0';
+        return;
+      }
+      if (!placed.current) {
+        drop.style.transition = 'none';
+      }
+      drop.style.opacity = '1';
+      drop.style.width = `${active.offsetWidth}px`;
+      drop.style.height = `${active.offsetHeight}px`;
+      drop.style.transform = `translate3d(${active.offsetLeft}px, ${active.offsetTop}px, 0)`;
+      if (!placed.current) {
+        void drop.offsetWidth;
+        drop.style.transition = '';
+        placed.current = true;
+      } else {
+        drop.classList.add('is-moving');
+        window.setTimeout(() => drop.classList.remove('is-moving'), 340);
+      }
+    };
+    place();
+    const ro = new ResizeObserver(() => {
+      placed.current = false;
+      place();
+    });
+    ro.observe(nav);
+    document.fonts?.ready.then(() => {
+      placed.current = false;
+      place();
+    });
+    return () => ro.disconnect();
+  }, [pathname]);
+
   return (
     <header className={cn('bar', scrolled ? 'shadow-sacred' : '')}>
       <div className="wrap">
@@ -58,7 +102,8 @@ export function Navbar() {
           <Logo />
         </Link>
 
-        <nav aria-label="التنقل الرئيسي">
+        <nav aria-label="التنقل الرئيسي" ref={navRef} className="lg-nav">
+          <span ref={dropRef} className="lg-drop" aria-hidden="true" />
           {navLinks.map((link) => (
             <Link key={link.href} to={link.href} aria-current={isActive(link.href) ? 'page' : undefined}>
               {link.label}

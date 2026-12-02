@@ -14,6 +14,11 @@ import '@fontsource/tajawal/arabic-800.css';
 import '@fontsource/tajawal/latin-800.css';
 import './app/globals.css';
 import './app/polish.css';
+import './app/liquid-glass.css';
+
+// Real backdrop refraction (SVG filter inside backdrop-filter) only works in Chromium; Safari/Firefox get the blur + specular fallback.
+const brands = (navigator as Navigator & { userAgentData?: { brands: { brand: string }[] } }).userAgentData?.brands;
+if (brands?.some((b) => b.brand === 'Chromium')) document.documentElement.classList.add('lg-refract');
 
 const rootElement = document.getElementById('root');
 if (!rootElement) throw new Error('Missing root element');
