@@ -712,8 +712,7 @@ export async function fetchSurahList(signal?: AbortSignal): Promise<SurahMeta[]>
 
 export async function fetchSurahText(
   surahNumber: number,
-  signal?: AbortSignal,
-  cache?: RequestCache
+  signal?: AbortSignal
 ): Promise<QuranSurah> {
   if (!Number.isInteger(surahNumber) || surahNumber < 1 || surahNumber > 114) {
     throw new RangeError('Surah number must be between 1 and 114');
