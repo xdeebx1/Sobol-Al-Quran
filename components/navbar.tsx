@@ -73,9 +73,11 @@ export function Navbar() {
       }
       if (!animate) drop.style.transition = 'none';
       drop.style.opacity = '1';
-      drop.style.width = `${active.offsetWidth}px`;
-      drop.style.height = `${active.offsetHeight}px`;
-      drop.style.transform = `translate3d(${active.offsetLeft}px, ${active.offsetTop}px, 0)`;
+      // iOS 26 style: where the bar doesn't clip, the drop is bigger than the tab and overflows the bar
+      const bleed = getComputedStyle(nav).overflowX === 'visible' ? 9 : 0;
+      drop.style.width = `${active.offsetWidth + bleed * 2}px`;
+      drop.style.height = `${active.offsetHeight + bleed * 1.6}px`;
+      drop.style.transform = `translate3d(${active.offsetLeft - bleed}px, ${active.offsetTop - bleed * 0.8}px, 0)`;
       if (!animate) {
         void drop.offsetWidth;
         drop.style.transition = '';
@@ -104,6 +106,14 @@ export function Navbar() {
       let armed = false;
       let moved = false;
       let grab = 0;
+      let liftTimer = 0;
+      const lower = () => {
+        window.clearTimeout(liftTimer);
+        liftTimer = window.setTimeout(() => {
+          nav.removeAttribute('data-lifted');
+          drop.classList.remove('is-lifted');
+        }, 380);
+      };
       const nearest = (cx: number) => {
         let best: HTMLAnchorElement | null = null;
         let bestD = Infinity;
@@ -120,6 +130,15 @@ export function Navbar() {
         const isChips = nav.classList.contains('lg-chips');
         if (isChips && a.getAttribute('aria-current') !== 'page') return;
         armed = true; dragging = false; moved = false;
+        window.clearTimeout(liftTimer);
+        nav.setAttribute('data-lifted', '');
+        drop.classList.add('is-lifted');
+        if (a.getAttribute('aria-current') !== 'page') {
+          const bleed = getComputedStyle(nav).overflowX === 'visible' ? 9 : 0;
+          drop.style.width = `${a.offsetWidth + bleed * 2}px`;
+          drop.style.height = `${a.offsetHeight + bleed * 1.6}px`;
+          drop.style.transform = `translate3d(${a.offsetLeft - bleed}px, ${a.offsetTop - bleed * 0.8}px, 0)`;
+        }
         startX = e.clientX;
         const active = nav.querySelector<HTMLElement>('a[aria-current="page"]');
         grab = active ? localX(e) - (active.offsetLeft + active.offsetWidth / 2) : 0;
@@ -143,6 +162,7 @@ export function Navbar() {
       const up = () => {
         if (!armed) return;
         armed = false;
+        lower();
         links().forEach((a) => a.removeAttribute('data-hover'));
         if (!dragging) return;
         dragging = false;

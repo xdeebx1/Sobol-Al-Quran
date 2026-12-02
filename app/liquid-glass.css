@@ -327,3 +327,55 @@ body {
 @media (prefers-reduced-transparency: reduce) {
   .quran-listening--player .quran-listening__main { background: rgba(14, 24, 24, 0.85); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
+
+/* ===== iOS 26 style drop =====
+   Rest: flat dark pill under the active tab. Interaction (.is-lifted): the pill rises into an
+   oversized lens that magnifies the tab and shows a thin rainbow rim, then settles back. */
+.bar nav.lg-nav, .lg-tabs { overflow: visible; }
+.lg-drop {
+  z-index: 0;
+  background: linear-gradient(180deg, rgba(34, 74, 68, 0.92), rgba(16, 46, 42, 0.92));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 2px 6px rgba(18, 70, 60, 0.25);
+  transition:
+    transform 0.55s var(--lg-spring), width 0.55s var(--lg-spring), height 0.55s var(--lg-spring),
+    scale 0.4s var(--lg-spring), background 0.3s ease, box-shadow 0.3s ease, opacity 0.2s ease;
+}
+.lg-nav a[aria-current="page"], .lg-tabs a[aria-current="page"], .lg-chips a[aria-current="page"] { color: #fff; }
+[data-lifted] a[aria-current="page"] { color: var(--teal); }
+.lg-drop.is-lifted {
+  z-index: 2;
+  scale: 1.12 1.3;
+  background:
+    radial-gradient(80% 60% at 30% 8%, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 60%),
+    rgba(255, 255, 255, 0.07);
+  -webkit-backdrop-filter: blur(3px) saturate(1.6) brightness(1.12);
+  backdrop-filter: blur(3px) saturate(1.6) brightness(1.12);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(14, 40, 34, 0.3),
+    inset 2px 3px 2px rgba(255, 255, 255, 0.9),
+    inset -2px -3px 4px rgba(255, 255, 255, 0.45),
+    inset 0 0 18px rgba(255, 255, 255, 0.25),
+    0 14px 26px rgba(18, 70, 60, 0.3);
+}
+.lg-refract .lg-drop.is-lifted {
+  -webkit-backdrop-filter: url(#lg-lens) saturate(1.6) brightness(1.12);
+  backdrop-filter: url(#lg-lens) saturate(1.6) brightness(1.12);
+}
+/* thin rainbow rim (all browsers; on Chromium it rides on top of the real lens) */
+.lg-drop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: conic-gradient(from 200deg, rgba(255, 90, 120, 0.55), rgba(255, 210, 90, 0.5), rgba(90, 200, 255, 0.55), rgba(170, 110, 255, 0.5), rgba(255, 90, 120, 0.55));
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 100%);
+  mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 100%);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+.lg-drop.is-lifted::after { opacity: 0.9; }
+.bar nav.lg-nav a[aria-current="page"], .bar nav.lg-chips a[aria-current="page"], .lg-tabs a[aria-current="page"] { color: #fff; }
+.bar nav[data-lifted] a[aria-current="page"], .lg-tabs[data-lifted] a[aria-current="page"] { color: var(--teal); }
