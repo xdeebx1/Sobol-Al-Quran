@@ -125,7 +125,6 @@ export default function QuranPage() {
   const { setMainPlayerOpen } = useAudioNavigation();
   const stopPlaybackRef = React.useRef(player.stop);
   stopPlaybackRef.current = player.stop;
-  const reciter = QURAN_RECITERS.find((item) => item.id === player.selectedReciter) ?? QURAN_RECITERS[5];
   const [searchQuery, setSearchQuery] = React.useState('');
   const [searchResults, setSearchResults] = React.useState<QuranSearchMatch[]>([]);
   const [searchLoading, setSearchLoading] = React.useState(false);
