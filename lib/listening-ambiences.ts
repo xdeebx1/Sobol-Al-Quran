@@ -19,8 +19,7 @@ export const LISTENING_AMBIENCES = [
     id: 'rain',
     label: 'مطر',
     icon: CloudRain,
-    image:
-      'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1280&q=65',
+    image: '/images/ambiences/rain.jpg',
     video: getMediaUrl('rain', '/assets/مطر.mp4'),
     audioSource: getMediaUrl('rain-audio', '/assets/مطر-صوت.mp3'),
     hasAudio: true,
@@ -31,8 +30,7 @@ export const LISTENING_AMBIENCES = [
     id: 'fire',
     label: 'نار الحطب',
     icon: Flame,
-    image:
-      'https://images.unsplash.com/photo-1414016642750-7fdd78dc33d9?auto=format&fit=crop&w=1280&q=65',
+    image: '/images/ambiences/fire.jpg',
     video: getMediaUrl('fire', '/assets/نار.mp4'),
     audioSource: getMediaUrl('fire-audio', '/assets/نار-صوت.mp3'),
     hasAudio: true,
@@ -43,8 +41,7 @@ export const LISTENING_AMBIENCES = [
     id: 'nature',
     label: 'الطبيعة',
     icon: Trees,
-    image:
-      'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1280&q=65',
+    image: '/images/ambiences/nature.jpg',
     video: getMediaUrl('nature', '/assets/ضباب.mp4'),
     audioSource: null,
     hasAudio: false,
@@ -55,8 +52,7 @@ export const LISTENING_AMBIENCES = [
     id: 'sea',
     label: 'البحر',
     icon: Waves,
-    image:
-      'https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=1280&q=65',
+    image: '/images/ambiences/sea.jpg',
     video: getMediaUrl('sea', '/assets/بحر.mp4'),
     audioSource: null,
     hasAudio: false,
@@ -67,8 +63,7 @@ export const LISTENING_AMBIENCES = [
     id: 'sky',
     label: 'السماء',
     icon: CloudSun,
-    image:
-      'https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1280&q=65',
+    image: '/images/ambiences/sky.jpg',
     video: getMediaUrl('sky', '/assets/سماء.mp4'),
     audioSource: null,
     hasAudio: false,
