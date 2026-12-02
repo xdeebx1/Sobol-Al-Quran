@@ -19,7 +19,8 @@ import {
 } from 'lucide-react';
 
 type StationFilter = 'all' | 'broadcasts' | 'recitations' | 'learning';
-const STATIONS_PER_PAGE = 30;
+const STATIONS_PER_PAGE = 12;
+const FEATURED_COUNT = 6;
 
 const filters: { id: StationFilter; label: string }[] = [
   { id: 'all', label: 'كل المحطات' },
@@ -51,6 +52,55 @@ function sortStations(stations: RadioStation[]) {
     if (aFeatured !== bFeatured) return aFeatured ? -1 : 1;
     return a.name.localeCompare(b.name, 'ar');
   });
+}
+
+
+type StationCardProps = {
+  station: RadioStation;
+  active: boolean;
+  playing: boolean;
+  loading: boolean;
+  failed: boolean;
+  featured?: boolean;
+  onOpen: (station: RadioStation) => void;
+};
+
+function StationCard({ station, active, playing, loading, failed, featured, onOpen }: StationCardProps) {
+  const isBroadcast = /إذاعة|راديو/.test(station.name);
+  const state = failed ? 'error' : loading ? 'loading' : playing ? 'playing' : 'idle';
+  const statusText = failed ? 'تعذّر التشغيل، اضغط للمحاولة' : loading ? 'جارٍ الاتصال…' : playing ? 'تُبث الآن' : isBroadcast ? 'بث مباشر' : 'تلاوات';
+  return (
+    <button
+      type="button"
+      className={`radio-card${active ? ' is-active' : ''}${featured ? ' is-featured' : ''}`}
+      data-state={state}
+      onClick={() => onOpen(station)}
+      aria-pressed={playing}
+      aria-label={`${playing ? 'فتح مشغل' : 'استمع الآن'}: ${station.name}`}
+    >
+      <span className="radio-card__art" aria-hidden="true">
+        {state === 'playing' ? (
+          <span className="radio-eq"><i /><i /><i /><i /></span>
+        ) : state === 'loading' ? (
+          <span className="radio-spin" />
+        ) : isBroadcast ? (
+          <Radio />
+        ) : (
+          <Headphones />
+        )}
+      </span>
+      <span className="radio-card__text">
+        <span className="radio-card__name">{station.name}</span>
+        <span className="radio-card__status">
+          {isBroadcast && state === 'idle' && <span className="radio-card__live" aria-hidden="true" />}
+          {statusText}
+        </span>
+      </span>
+      <span className="radio-card__play" aria-hidden="true">
+        {state === 'error' ? <RefreshCw /> : playing ? <Pause /> : <Play />}
+      </span>
+    </button>
+  );
 }
 
 export default function RadioPage() {
@@ -116,8 +166,11 @@ export default function RadioPage() {
 
   const visibleStations = React.useMemo(() => {
     const query = search.trim().toLocaleLowerCase('ar');
+    const featuredIds = new Set(playableStations.slice(0, FEATURED_COUNT).map((station) => station.id));
+    const hideFeatured = filter === 'all' && !query;
     return playableStations.filter((station) => (
       matchesFilter(station, filter) &&
+      !(hideFeatured && featuredIds.has(station.id)) &&
       (!query || station.name.toLocaleLowerCase('ar').includes(query))
     ));
   }, [filter, playableStations, search]);
@@ -127,6 +180,9 @@ export default function RadioPage() {
     (stationPage - 1) * STATIONS_PER_PAGE,
     stationPage * STATIONS_PER_PAGE
   );
+
+  const showFeatured = filter === 'all' && !search.trim();
+  const featuredStations = playableStations.slice(0, FEATURED_COUNT);
 
   return (
     <PageLayout>
@@ -204,9 +260,9 @@ export default function RadioPage() {
 
         {stationsLoading ? (
           <div role="status" aria-label="جارٍ تحميل المحطات">
-            <ul className="radio-station-list" aria-hidden="true">
+            <ul className="radio-grid" aria-hidden="true">
               {Array.from({ length: 8 }, (_, index) => (
-                <li key={index} className="h-40 animate-pulse rounded-2xl border border-border/50 bg-muted/60" />
+                <li key={index} className="radio-card-skeleton" />
               ))}
             </ul>
           </div>
@@ -223,51 +279,49 @@ export default function RadioPage() {
             <p className="text-muted-foreground">لا توجد محطات مطابقة لبحثك.</p>
           </div>
         ) : (
-          <ul className="radio-station-list" aria-label="محطات إذاعة القرآن الكريم">
-            {pageStations.map((station) => {
-              const active = selectedStation?.id === station.id;
-              const playing = active && isPlaying;
-              const isBroadcast = /إذاعة|راديو/.test(station.name);
-
-              return (
-                <li key={station.id}>
-                  <button
-                    type="button"
-                    className={`radio-station${active ? ' is-active' : ''}`}
-                    onClick={() => openStation(station)}
-                    aria-pressed={playing}
-                    aria-label={`${playing ? 'فتح مشغل' : 'استمع الآن'}: ${station.name}`}
-                  >
-                    <span className="radio-station__top">
-                      <span className="radio-station__icon">
-                        {playing ? <Radio aria-hidden="true" /> : <Headphones aria-hidden="true" />}
-                      </span>
-                      <span className="radio-station__badge">
-                        {isBroadcast ? 'إذاعة مباشرة' : 'تلاوة قرآنية'}
-                      </span>
-                    </span>
-                    <span className="radio-station__content">
-                      <span className="radio-station__name">{station.name}</span>
-                      <span className="radio-station__description">
-                        {isBroadcast
-                          ? 'بث قرآني مباشر متواصل.'
-                          : 'تلاوات وبرامج قرآنية للاستماع.'}
-                      </span>
-                    </span>
-                    <span className="radio-station__footer">
-                      <span className={`radio-station__status${playing ? ' is-playing' : ''}`}>
-                        {(active || playing) && <span aria-hidden="true" />}
-                        {active && isLoading ? 'جارٍ الاتصال' : playing ? 'تُبث الآن' : ''}
-                      </span>
-                      <span className="radio-station__play" aria-hidden="true">
-                        {playing ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />}
-                      </span>
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+          <>
+            {showFeatured && (
+              <section className="radio-featured" aria-label="الأبرز">
+                <h2 className="radio-section-title">الأبرز</h2>
+                <ul className="radio-featured__row">
+                  {featuredStations.map((station) => {
+                    const active = selectedStation?.id === station.id;
+                    return (
+                      <li key={station.id}>
+                        <StationCard
+                          station={station}
+                          featured
+                          active={active}
+                          playing={active && isPlaying}
+                          loading={active && isLoading}
+                          failed={active && !!streamError && !isPlaying && !isLoading}
+                          onOpen={openStation}
+                        />
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            )}
+            <h2 className="radio-section-title">{showFeatured ? 'كل المحطات' : 'النتائج'}</h2>
+            <ul className="radio-grid" aria-label="محطات إذاعة القرآن الكريم">
+              {pageStations.map((station) => {
+                const active = selectedStation?.id === station.id;
+                return (
+                  <li key={station.id}>
+                    <StationCard
+                      station={station}
+                      active={active}
+                      playing={active && isPlaying}
+                      loading={active && isLoading}
+                      failed={active && !!streamError && !isPlaying && !isLoading}
+                      onOpen={openStation}
+                    />
+                  </li>
+                );
+              })}
+            </ul>
+          </>
         )}
 
         {!stationsLoading && !stationsError && visibleStations.length > STATIONS_PER_PAGE && (
