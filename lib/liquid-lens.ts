@@ -6,7 +6,7 @@
  * plus a gentle centre magnification and 3 channel scales for chromatic dispersion.
  */
 const NS = 'http://www.w3.org/2000/svg';
-const cache = new Map<string, string>();
+const cache = new Map<string, { filter: string; rim: string }>();
 let defs: SVGDefsElement | null = null;
 
 const squircle = (x: number) => Math.pow(1 - Math.pow(1 - x, 4), 0.25);
@@ -26,6 +26,13 @@ function bezelProfile(samples: number, n2 = 1.5, thickness = 1.2) {
 }
 
 function buildMap(w: number, h: number, bezel: number, zoom: number) {
+  const rimCanvas = document.createElement('canvas');
+  rimCanvas.width = w;
+  rimCanvas.height = h;
+  const rimCtx = rimCanvas.getContext('2d');
+  const rimImg = rimCtx ? rimCtx.createImageData(w, h) : null;
+  // light from the top-left; Apple-style rim is bright where the surface normal faces the light and, weaker, the opposite side
+  const L = { x: -0.62, y: -0.78 };
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
@@ -67,6 +74,15 @@ function buildMap(w: number, h: number, bezel: number, zoom: number) {
         const mag = t < 1 ? prof[Math.min(127, Math.floor(t * 128))] / maxProf : 0;
         dx = nx * mag;
         dy = ny * mag;
+        if (rimImg) {
+          // outward normal = -inward; specular = |n . L|^p, strongest right at the edge
+          const facing = -(nx * L.x + ny * L.y);
+          const spec = Math.pow(Math.abs(facing), 2.2) * (facing > 0 ? 1 : 0.55);
+          const edge = Math.max(0, 1 - dist / Math.max(2.5, bezel * 0.35));
+          const a = Math.min(1, spec * edge * edge * 1.15);
+          const ri = (y * w + x) * 4;
+          rimImg.data[ri] = 255; rimImg.data[ri + 1] = 255; rimImg.data[ri + 2] = 255; rimImg.data[ri + 3] = Math.round(a * 255);
+        }
         // centre magnification: sample slightly towards the middle
         dx += ((cx - (x + 0.5)) / w) * zoom * 2;
         dy += ((cy - (y + 0.5)) / h) * zoom * 2;
@@ -79,19 +95,20 @@ function buildMap(w: number, h: number, bezel: number, zoom: number) {
     }
   }
   ctx.putImageData(img, 0, 0);
-  return { url: canvas.toDataURL('image/png'), scale: maxPx * 2 };
+  if (rimCtx && rimImg) rimCtx.putImageData(rimImg, 0, 0);
+  return { url: canvas.toDataURL('image/png'), rim: rimCanvas.toDataURL('image/png'), scale: maxPx * 2 };
 }
 
 /** Returns a `url(#id)` for a lens filter sized exactly w x h (CSS px), or null if unsupported. */
-export function lensFilter(w: number, h: number): string | null {
+export function lensFilter(w: number, h: number, strength = 1): { filter: string; rim: string } | null {
   w = Math.round(w);
   h = Math.round(h);
   if (w < 8 || h < 8) return null;
-  const key = `${w}x${h}`;
+  const key = `${w}x${h}@${strength}`;
   const hit = cache.get(key);
   if (hit) return hit;
   const bezel = Math.min(h / 2, 22);
-  const map = buildMap(w, h, bezel, 0.1);
+  const map = buildMap(w, h, bezel, 0.3 * strength);
   if (!map) return null;
   if (!defs) {
     const svg = document.createElementNS(NS, 'svg');
@@ -103,9 +120,9 @@ export function lensFilter(w: number, h: number): string | null {
     svg.appendChild(defs);
     document.body.appendChild(svg);
   }
-  const id = `lg-lens-${key}`;
+  const id = `lg-lens-${key.replace('@', 's').replace('.', '_')}`;
   const f = (s: number) =>
-    `<feDisplacementMap in="SourceGraphic" in2="map" scale="${(map.scale * s).toFixed(1)}" xChannelSelector="R" yChannelSelector="G" result="d${s}"/>`;
+    `<feDisplacementMap in="SourceGraphic" in2="map" scale="${(map.scale * s * strength).toFixed(1)}" xChannelSelector="R" yChannelSelector="G" result="d${s}"/>`;
   const iso = (v: string, s: number) =>
     `<feColorMatrix in="d${s}" type="matrix" values="${v}" result="c${s}"/>`;
   const filter = document.createElementNS(NS, 'filter');
@@ -124,7 +141,7 @@ export function lensFilter(w: number, h: number): string | null {
     f(0.86) + iso('0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0', 0.86) +
     `<feBlend in="c1" in2="c0.93" mode="screen" result="rg"/><feBlend in="rg" in2="c0.86" mode="screen" result="lens"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="lens"/></feMerge>`;
   defs.appendChild(filter);
-  const url = `url(#${id})`;
-  cache.set(key, url);
-  return url;
+  const out = { filter: `url(#${id})`, rim: `url(${map.rim})` };
+  cache.set(key, out);
+  return out;
 }

@@ -379,3 +379,21 @@ body {
 .lg-drop.is-lifted::after { opacity: 0.9; }
 .bar nav.lg-nav a[aria-current="page"], .bar nav.lg-chips a[aria-current="page"], .lg-tabs a[aria-current="page"] { color: #fff; }
 .bar nav[data-lifted] a[aria-current="page"], .lg-tabs[data-lifted] a[aria-current="page"] { color: var(--teal); }
+
+/* ===== Tuned lens: rim from surface normals, less haze, lens on bars and play button ===== */
+.lg-drop.is-lifted { background: transparent; }
+.lg-refract .lg-drop.is-lifted {
+  -webkit-backdrop-filter: var(--lens, blur(1px)) saturate(1.35);
+  backdrop-filter: var(--lens, blur(1px)) saturate(1.35);
+}
+.lg-drop::before { background: var(--rim, none) center / 100% 100% no-repeat, linear-gradient(135deg, rgba(255,255,255,0.7) 0%, rgba(255,255,255,0) 28%, rgba(255,255,255,0) 72%, rgba(255,255,255,0.4) 100%); -webkit-mask: none; mask: none; padding: 0; }
+.lg-refract .lg-tabs, .lg-refract .bar nav.lg-nav {
+  -webkit-backdrop-filter: var(--lens-static, none) blur(12px) saturate(1.6);
+  backdrop-filter: var(--lens-static, none) blur(12px) saturate(1.6);
+}
+.lg-refract .quran-listening--player .quran-listening__play {
+  -webkit-backdrop-filter: var(--lens-static, none) saturate(1.6);
+  backdrop-filter: var(--lens-static, none) saturate(1.6);
+}
+html[data-mnav="tabs"] .lg-tabs a[aria-current="page"] { color: #fff; }
+html[data-mnav="tabs"] .lg-tabs[data-lifted] a[aria-current="page"] { color: var(--teal); }

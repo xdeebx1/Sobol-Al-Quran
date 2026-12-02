@@ -137,7 +137,10 @@ export function Navbar() {
         if (document.documentElement.classList.contains('lg-refract')) {
           const bl = getComputedStyle(nav).overflowX === 'visible' ? 9 : 0;
           const f = lensFilter(a.offsetWidth + bl * 2, a.offsetHeight + bl * 1.6);
-          if (f) drop.style.setProperty('--lens', f);
+          if (f) {
+            drop.style.setProperty('--lens', f.filter);
+            drop.style.setProperty('--rim', f.rim);
+          }
         }
         if (a.getAttribute('aria-current') !== 'page') {
           const bleed = getComputedStyle(nav).overflowX === 'visible' ? 9 : 0;
