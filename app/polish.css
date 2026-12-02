@@ -18,3 +18,48 @@
   .route-fade { animation: none; }
   .route-loading__dot { animation-duration: 2s; }
 }
+
+/* ===== Radio: compact station cards, featured row ===== */
+.radio-section-title { margin: 18px 4px 10px; font-weight: 800; font-size: 1.02rem; color: var(--ink, #12201d); }
+.radio-grid { display: grid; gap: 10px; grid-template-columns: 1fr; list-style: none; padding: 0; margin: 0; }
+@media (min-width: 700px) { .radio-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .radio-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.radio-featured__row { display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 10px; margin: 0; list-style: none; scroll-snap-type: x proximity; scrollbar-width: none; }
+.radio-featured__row::-webkit-scrollbar { display: none; }
+.radio-featured__row > li { flex: 0 0 min(78%, 280px); scroll-snap-align: start; }
+.radio-card-skeleton { height: 72px; border-radius: 18px; background: linear-gradient(90deg, rgba(18,107,96,0.06), rgba(18,107,96,0.12), rgba(18,107,96,0.06)); background-size: 200% 100%; animation: radio-shimmer 1.4s linear infinite; }
+@keyframes radio-shimmer { to { background-position: -200% 0; } }
+
+.radio-card {
+  --accent: 18, 107, 96;
+  width: 100%; min-height: 72px; display: flex; align-items: center; gap: 12px; padding: 10px 12px;
+  text-align: start; border-radius: 18px; cursor: pointer;
+  background: var(--card, #fff); border: 1px solid rgba(var(--accent), 0.14);
+  box-shadow: 0 4px 14px rgba(18, 70, 60, 0.06);
+  transition: transform 0.25s cubic-bezier(0.34, 1.45, 0.5, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.radio-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(18, 70, 60, 0.12); }
+.radio-card:active { transform: scale(0.985); }
+.radio-card:focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 2px; }
+.radio-card.is-active { border-color: rgba(var(--accent), 0.55); box-shadow: 0 8px 22px rgba(var(--accent), 0.18); }
+.radio-card.is-featured { min-height: 92px; background: linear-gradient(135deg, rgba(var(--accent), 0.12), rgba(var(--accent), 0.03)), var(--card, #fff); }
+.radio-card__art { flex: 0 0 auto; width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; color: rgb(var(--accent)); background: rgba(var(--accent), 0.1); }
+.is-featured .radio-card__art { width: 56px; height: 56px; border-radius: 18px; }
+.radio-card__art svg { width: 22px; height: 22px; }
+.radio-card__text { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.radio-card__name { font-weight: 700; font-size: 0.95rem; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.radio-card__status { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; color: var(--mute, #5d6b67); }
+.radio-card[data-state="playing"] .radio-card__status { color: rgb(var(--accent)); font-weight: 700; }
+.radio-card[data-state="error"] { border-color: rgba(190, 50, 50, 0.4); }
+.radio-card[data-state="error"] .radio-card__status { color: #b23a3a; }
+.radio-card__live { width: 7px; height: 7px; border-radius: 50%; background: #d64545; animation: radio-card-pulse 1.6s ease-in-out infinite; }
+@keyframes radio-card-pulse { 50% { opacity: 0.35; transform: scale(0.8); } }
+.radio-card__play { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgb(var(--accent)); box-shadow: 0 6px 14px rgba(var(--accent), 0.3); }
+.radio-card__play svg { width: 18px; height: 18px; }
+.radio-eq { display: inline-flex; align-items: flex-end; gap: 3px; height: 20px; }
+.radio-eq i { width: 4px; border-radius: 2px; background: currentColor; animation: radio-eq-bar 0.9s ease-in-out infinite; }
+.radio-eq i:nth-child(1) { height: 40%; } .radio-eq i:nth-child(2) { height: 90%; animation-delay: -0.3s; } .radio-eq i:nth-child(3) { height: 60%; animation-delay: -0.6s; } .radio-eq i:nth-child(4) { height: 80%; animation-delay: -0.15s; }
+@keyframes radio-eq-bar { 50% { transform: scaleY(0.4); } }
+.radio-eq i { transform-origin: bottom; }
+.radio-spin { width: 20px; height: 20px; border-radius: 50%; border: 2.5px solid rgba(var(--accent), 0.2); border-top-color: rgb(var(--accent)); animation: route-spin 0.8s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .radio-eq i, .radio-card__live, .radio-card-skeleton { animation: none; } .radio-card { transition: none; } }
