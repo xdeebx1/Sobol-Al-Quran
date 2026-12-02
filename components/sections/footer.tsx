@@ -60,7 +60,7 @@ export function Footer() {
 
         <Link to="/developer" className="developer-credit" aria-label="التعرف على مطوّر موقع سُبُل">
           <span className="developer-credit__avatar">
-            <img src="/images/developer-ahmed.jpg" alt="" />
+            <img loading="lazy" decoding="async" src="/images/developer-ahmed.jpg" alt="" />
           </span>
           <span className="developer-credit__copy">
             <small><Code2 aria-hidden="true" /> تصميم وتطوير</small>

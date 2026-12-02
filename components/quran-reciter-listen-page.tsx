@@ -276,7 +276,7 @@ export function QuranReciterListenPage({ reciter }: { reciter: QuranReciter }) {
                       >
                         <span className="quran-surah-option__art" aria-hidden="true">
                           {reciter.portraitUrl && !portraitFailed ? (
-                            <img
+                            <img loading="lazy" decoding="async"
                               src={reciter.portraitUrl}
                               alt=""
                               onError={() => setPortraitFailed(true)}

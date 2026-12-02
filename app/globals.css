@@ -8892,3 +8892,25 @@ main.assistant-chat-layout {
   .quran-listening--player .quran-listening__control { width: 44px; height: 44px; }
   .quran-listening--player .quran-listening__play { width: 64px; height: 64px; }
 }
+
+/* Mushaf light theme (reader toggle) */
+.quran-reader-theme-light .quran-mushaf-page {
+  color: #2b2417;
+  background: #fbf6e6;
+  box-shadow: 0 20px 48px rgba(60, 45, 10, 0.18), inset 0 0 0 5px rgba(150, 115, 40, 0.08), inset 0 0 0 7px rgba(150, 115, 40, 0.25);
+}
+.quran-reader-theme-light .quran-mushaf-page__basmala,
+.quran-reader-theme-light .quran-mushaf-page__text { color: #2b2417; }
+.quran-reader-theme-light .quran-mushaf-page__header,
+.quran-reader-theme-light .quran-mushaf-page__marker,
+.quran-reader-theme-light .quran-mushaf-page__footer { color: #7a5c14; }
+.quran-reader-theme-light .quran-mushaf-page__ayah:focus-visible,
+.quran-reader-theme-light .quran-mushaf-page__ayah.is-playing {
+  color: #0d4d44;
+  background: rgba(18, 107, 96, 0.16);
+}
+.quran-reader-theme-light .quran-reader-immersive-action {
+  color: #5c4710;
+  background: rgba(255, 252, 240, 0.9);
+  border-color: rgba(150, 115, 40, 0.4);
+}

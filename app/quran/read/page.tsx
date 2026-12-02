@@ -7,6 +7,8 @@ import {
   BookOpen,
   Home,
   List,
+  Moon,
+  Sun,
   Search,
   Play,
   Pause,
@@ -37,6 +39,7 @@ import { useAudioNavigation, useQuranPlayback } from '@/components/audio-playbac
 
 const SEARCH_PAGE_SIZE = 50;
 const LAST_READ_KEY = 'subul-quran-last-read';
+const THEME_KEY = 'subul-quran-reader-theme';
 const FEATURED_SURAH_NUMBERS = [1, 18, 36, 55, 67, 112];
 
 function formatTime(seconds: number): string {
@@ -113,7 +116,7 @@ export default function QuranPage() {
   const surahRequestRef = React.useRef<AbortController | null>(null);
   const requestedSurahRef = React.useRef<number | null>(null);
 
-  const [fontSize, setFontSize] = React.useState(2);
+  const [fontSize] = React.useState(2);
   const [copyError, setCopyError] = React.useState('');
 
   const { quran: player } = useQuranPlayback();
@@ -351,6 +354,24 @@ export default function QuranPage() {
       /* storage unavailable: skip saving */
     }
   }, [selectedSurah, readingPageIndex, surahLoading]);
+  const [lightTheme, setLightTheme] = React.useState(() => {
+    try {
+      return window.localStorage.getItem(THEME_KEY) === 'light';
+    } catch {
+      return false;
+    }
+  });
+  const toggleTheme = () => {
+    setLightTheme((value) => {
+      const next = !value;
+      try {
+        window.localStorage.setItem(THEME_KEY, next ? 'light' : 'dark');
+      } catch {
+        /* storage unavailable: theme applies for this visit only */
+      }
+      return next;
+    });
+  };
   const surahDisplayName = selectedSurah ? getSurahDisplayName(selectedSurah.name) : '';
 
   const navigateToPage = React.useCallback((nextIndex: number, behavior: ScrollBehavior = 'smooth') => {
@@ -562,7 +583,7 @@ export default function QuranPage() {
     <PageLayout
       showHomeLink={!immersiveReading}
       hideNavbar={immersiveReading}
-      mainClassName={cn('quran-reader-shell', immersiveReading && 'quran-reader-shell--immersive')}
+      mainClassName={cn('quran-reader-shell', immersiveReading && 'quran-reader-shell--immersive', lightTheme && 'quran-reader-theme-light')}
     >
       <div className={cn(
         'quran-reader-content w-full px-4 py-7 lg:px-8 lg:py-9',
@@ -589,6 +610,18 @@ export default function QuranPage() {
               onClick={() => setIndexOpen((open) => !open)}
             >
               <List className="h-4 w-4" aria-hidden="true" />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="quran-reader-immersive-action"
+              aria-label={lightTheme ? 'مظهر المصحف الداكن' : 'مظهر المصحف الفاتح'}
+              aria-pressed={lightTheme}
+              title={lightTheme ? 'مظهر داكن' : 'مظهر فاتح'}
+              onClick={toggleTheme}
+            >
+              {lightTheme ? <Moon className="h-4 w-4" aria-hidden="true" /> : <Sun className="h-4 w-4" aria-hidden="true" />}
             </Button>
           </div>
         )}
@@ -859,14 +892,6 @@ export default function QuranPage() {
                 <List className="ml-2 h-4 w-4" aria-hidden="true" />
                 فهرس السور
               </Button>
-              <div className="flex items-center gap-1">
-                <Button variant="outline" size="icon" aria-label="تصغير الخط" onClick={() => setFontSize((p) => Math.max(0, p - 1))} className="rounded-lg h-9 w-9">
-                  <span className="text-xs font-bold">أ-</span>
-                </Button>
-                <Button variant="outline" size="icon" aria-label="تكبير الخط" onClick={() => setFontSize((p) => Math.min(4, p + 1))} className="rounded-lg h-9 w-9">
-                  <span className="text-sm font-bold">أ+</span>
-                </Button>
-              </div>
             </div>
           </div>
           )}
